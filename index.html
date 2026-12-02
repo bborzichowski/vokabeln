@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vokabeltrainer Access 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, für einen 12-Jährigen – ruhig, nicht verspielt
+   IDEA: die Vocabulary-Seiten im Access-Buch – stahlblaue Kopfleiste, Karteikarte
+   PICTURE: die große Abfragekarte selbst ist das Bild
+   COLOUR and TYPE: Stahlblau des Buchs, weiße Karte, Rot wie das "!" im Buch; Nunito
+   LAYOUT: Kopfband, Unit-Kacheln, darunter die Karte in einer Spalte */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f6,#0f1620);--card:light-dark(#fff,#18222e);--ink:light-dark(#14202c,#e8eef4);--mut:light-dark(#5b6b7b,#9aaabb);--blue:#3f6283;--blue2:light-dark(#dbe6f0,#243446);--red:#d8322b;--ok:#1f8a4c;--line:light-dark(#d3dde7,#2c3b4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 20px}
+header h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:800}
+header p{margin:4px 0 0;opacity:.85}
+main{max-width:860px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h2{font-size:22px;margin:26px 0 10px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.u{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.u.on{border-color:var(--blue)}
+.u button.t{all:unset;cursor:pointer;display:block;width:100%;font-weight:800;font-size:18px;line-height:1.2}
+.u .n{color:var(--mut);font-size:14px;font-weight:500}
+.u label{display:flex;gap:8px;align-items:center;font-size:15px;padding:3px 0;cursor:pointer}
+.u input{width:20px;height:20px;accent-color:var(--blue)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.seg{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff;font-weight:700}
+.go{display:block;width:100%;margin:18px 0 6px;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 20px Nunito,sans-serif;padding:16px;cursor:pointer}
+.go:disabled{opacity:.4;cursor:default}
+.hint{color:var(--mut);font-size:14px;margin:4px 0}
+.card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px -12px #0004;overflow:hidden;margin-top:10px}
+.card .top{background:var(--blue2);padding:10px 16px;display:flex;justify-content:space-between;font-size:14px;color:var(--mut);gap:8px}
+.bar{height:6px;background:var(--line)}.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.q{padding:26px 18px 10px;text-align:center}
+.q .w{font-size:clamp(26px,7vw,38px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.q .lang{color:var(--mut);font-size:14px;margin-bottom:6px}
+.a{padding:6px 18px 22px}
+.a input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.a input:focus{outline:3px solid var(--blue);border-color:var(--blue)}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1 1 140px;min-height:48px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:700 17px Nunito,sans-serif;cursor:pointer;padding:8px 12px}
+.btn.alt{background:none;color:var(--ink);border-color:var(--line)}
+.btn.no{background:var(--red);border-color:var(--red)}.btn.yes{background:var(--ok);border-color:var(--ok)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700}
+.fb.r{background:light-dark(#e3f5ea,#163524);color:light-dark(#11643a,#8be0ac)}
+.fb.f{background:light-dark(#fde7e6,#3a1918);color:light-dark(#a3221c,#ffa39e)}
+.fb .sol{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.end{padding:26px 18px;text-align:center}
+.end .big{font-size:52px;font-weight:800;line-height:1}
+.miss{text-align:left;margin:14px 0;padding:0;list-style:none}
+.miss li{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:10px;justify-content:space-between}
+.miss li b{flex:1}.miss li span{flex:1;color:var(--mut);text-align:right}
+details{background:var(--card);border-radius:14px;padding:4px 14px;margin-top:14px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+td:first-child{font-weight:700;width:46%}
+.sec td{background:var(--blue2);font-weight:800;color:var(--blue)}
+:root[data-theme=dark] .sec td{color:#b9cde0}
+.hide{display:none}
+@media (prefers-color-scheme:dark){.sec td{color:#b9cde0}}
+.stats{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:6px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.kpi div{background:var(--blue2);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
+.ub{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.ub .tr{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.ub .tr i{display:block;height:100%;background:var(--ok)}
+.ub .v{text-align:right;color:var(--mut);white-space:nowrap}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Vokabeltrainer</h1><p>English G Access 3 · Klasse 7 · Units 1–5</p></header>
+<main>
+<section id="setup">
+  <h2>1. Was willst du üben?</h2>
+  <p class="hint">Tippe auf eine Unit, um alles zu wählen – oder hake nur einzelne Teile an.</p>
+  <div class="units" id="units"></div>
+
+  <h2>2. Wie willst du üben?</h2>
+  <div class="opts"><div class="seg" id="dir">
+    <button data-v="de-en" class="on">Deutsch → Englisch</button><button data-v="en-de">Englisch → Deutsch</button><button data-v="mix">gemischt</button>
+  </div></div>
+  <div class="opts"><div class="seg" id="mode">
+    <button data-v="type" class="on">Eintippen</button><button data-v="card">Karteikarte</button>
+  </div></div>
+  <div class="opts"><div class="seg" id="amount">
+    <button data-v="10">10</button><button data-v="20" class="on">20</button><button data-v="all">alle</button>
+  </div></div>
+  <button class="go" id="start">Los geht's</button>
+  <p class="hint" id="count"></p>
+  <p class="hint" id="weakinfo"></p>
+
+  <h2>Dein Fortschritt</h2>
+  <div class="stats" id="stats"></div>
+
+  <details id="list"><summary>Wörterliste ansehen</summary><div id="tbl"></div></details>
+</section>
+
+<section id="quiz" class="hide">
+  <div class="card">
+    <div class="top"><span id="where"></span><span id="pos"></span></div>
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <div id="body"></div>
+  </div>
+  <div class="row"><button class="btn alt" id="quit">Abbrechen</button></div>
+</section>
+</main>
+<script>
+{
+const RAW = {
+"Unit 1 – This is London": {
+"Part A": `the best thing about ...|das Beste an ...
+huge|riesig, sehr groß
+as soon as|sobald, sowie
+cathedral|Kathedrale, Dom
+palace|Palast, Schloss
+Welsh|Walisisch; walisisch
+(to) reply (to)|antworten (auf); erwidern, entgegnen
+Europe|Europa
+western|westlich, West-
+I see.|Aha! / Verstehe.
+lift|Fahrstuhl, Aufzug
+amazing|erstaunlich, unglaublich
+quite|ziemlich; völlig, ganz
+How do you know ...?|Woher weißt/kennst du ...?
+queue|Schlange, Reihe (wartender Menschen)
+post|Posting, Blog-Eintrag
+(to) add (to)|hinzufügen, ergänzen, addieren (zu)
+carnival|Karneval, Fasching
+test|Test
+(to) be into sth.|etwas mögen, auf etwas stehen
+(to) enjoy|genießen
+by the way|übrigens
+south|Süden; nach Süden; südlich
+darkness|Dunkelheit, Finsternis
+clue|(Lösungs-)Hinweis, Anhaltspunkt
+skyline|Skyline, Horizont
+false|falsch
+(to) stay (at/with)|(vorübergehend) wohnen, übernachten (in/bei)
+timetable|Stundenplan; Fahrplan
+restaurant|Restaurant
+gallery|Galerie
+the Tube|die U-Bahn (in London)
+the underground|die U-Bahn
+(to) go together|zusammenpassen, zueinander passen
+stress|Betonung
+stress mark|Betonungszeichen
+(to) stress|betonen
+small talk|Smalltalk
+culture|Kultur
+(to) expect sth.|etwas erwarten
+(to) continue sth.|etwas fortsetzen`,
+"Part B": `attraction|Attraktion; Anziehungspunkt
+natural history|Naturkunde
+entry|Eintritt, Zutritt
+in fact|eigentlich, in Wirklichkeit
+fact|Tatsache, Fakt
+(to) reserve|reservieren, buchen
+step|Stufe; Schritt
+chance|Gelegenheit, Möglichkeit, Chance
+during|während
+(to) guard|bewachen
+raven|Rabe
+blood|Blut
+(to) be home to sth.|Heimat sein für etwas
+jewels|Juwelen
+education|(Schul-, Aus-)Bildung; Erziehung
+adult|Erwachsene(r)
+figure|Zahl, Ziffer
+less (than)|weniger (als)
+tortoise|(Land-)Schildkröte
+parliament|Parlament
+government|Regierung
+at one time|zur selben Zeit, gleichzeitig
+Christmas|Weihnachten
+ticket office|Fahrkartenschalter; Kasse
+detail|Detail, Einzelheit
+a family of four|eine vierköpfige Familie
+exact|genau
+linking word|Bindewort
+(to) link|verbinden, verknüpfen
+instead of|anstelle von, statt
+worth|wert
+(to) roar|brüllen
+feedback|Rückmeldung, Feedback
+(to) improve|verbessern, sich verbessern
+(to) react (to)|reagieren (auf)
+content|Inhalt
+(to) point sth. out (to sb.)|(jn.) auf etwas hinweisen
+spelling|Rechtschreibung, Schreibweise
+line|(U-Bahn-)Linie
+eastbound|Richtung Osten
+(to) change|umsteigen
+platform|Bahnsteig, Gleis
+announcement|Durchsage, Ansage
+message|Nachricht; Botschaft, Aussage`,
+"Part C": `(to) be on|eingeschaltet sein, an sein; laufen (Programm, Sendung)
+remote control|Fernbedienung
+No way!|Auf keinen Fall! / Kommt nicht in Frage!
+And anyway, ...|Und überhaupt, ...
+while|während
+(to) turn sth. up/down|etwas lauter/leiser stellen
+(to) turn|sich drehen
+(to) turn round, (to) turn around|sich umdrehen
+(to) turn to sb.|sich jm. zuwenden
+(to) turn on|einschalten
+(to) turn left, (to) turn right|(nach) links/rechts abbiegen
+each other|sich (gegenseitig), einander
+pub|Kneipe, Lokal
+towards the station|auf den Bahnhof zu, in Richtung Bahnhof
+mate|Kumpel, Freund
+several|mehrere, verschiedene
+route|Strecke, Route
+speed|Geschwindigkeit
+It was a pity that ...|Es war schade, dass ...`,
+"The Notting Hill Carnival Parade": `(to) hold onto sth., held, held|sich an etwas festhalten
+(to) scan sth. (for sth.)|etwas (nach etwas) absuchen
+(to) fill|füllen
+pavement|Gehweg, Bürgersteig
+available|erhältlich, verfügbar; erreichbar (am Telefon)
+(to) blow a whistle, blew, blown|pfeifen (auf der Trillerpfeife)
+(to) panic|in Panik geraten
+(to) bend down, bent, bent|sich hinunterbeugen, sich bücken
+crowded|voller Menschen, überfüllt
+all around her|überall um sie herum
+whistle|(Triller-)Pfeife
+rope|Seil
+wing|Flügel
+(to) scream|schreien
+rainbow|Regenbogen
+dizzy|schwindlig
+hip|Hüfte
+you|man
+rhythm|Rhythmus
+(to) scare sb.|jn. erschrecken, jm. Angst machen
+loudspeaker|Lautsprecher, Megaphon
+(to) mind|etwas dagegen haben
+(to) rest|ruhen, sich ausruhen
+under his breath|flüsternd, murmelnd`
+},
+"Unit 2 – Welcome to Snowdonia": {
+"Part A": `empty|leer
+scientist|Naturwissenschaftler/in
+(to) study|studieren; untersuchen, beobachten; lernen
+workshop|Werkstatt; Lehrgang, Workshop
+carpenter|Tischler/in, Zimmerer/Zimmerin
+oil|Öl
+hammer|Hammer
+a piece of ...|ein Stück ...
+furniture|Möbel
+(to) come over (to)|herüberkommen, vorbeikommen (bei)
+(to) make fun of sb./sth.|sich über jn./etwas lustig machen
+(to) give up|aufgeben
+(to) cook|kochen, zubereiten
+tonight|heute Nacht, heute Abend
+actor|Schauspieler/in
+painter|Maler/in
+soldier|Soldat/in
+architect|Architekt/in
+astronaut|Astronaut/in
+engineer|Ingenieur/in
+hairdresser|Friseur/in
+musician|Musiker/in
+official|Beamter, Beamtin`,
+"Part B": `national|national, National-
+accident|Unfall
+altogether|insgesamt, alles in allem
+hostel|Herberge, Wohnheim
+(to) wonder|sich fragen, gern wissen wollen
+(to) pretend|so tun, als ob
+Me neither.|Ich auch nicht.
+(to) go by|vergehen, vorübergehen (Zeit)
+stupid|dumm, blöd
+downstream|flussabwärts
+edge|Rand, Kante
+(to) reach|erreichen
+stick|Stock
+(to) grab|schnappen, packen
+steep|steil
+(to) sing along (with sb.)|(mit jm.) mitsingen
+(to) join in (sth.)|(bei etwas) mitmachen
+before long|schon bald
+(to) tell sb. (not) to do sth.|jn. auffordern, etwas (nicht) zu tun
+danger|Gefahr
+warning|Warnung
+head teacher|Schulleiter/in
+(to) allow|erlauben, zulassen
+topic sentence|Satz, der in das Thema eines Absatzes einführt
+climb|Aufstieg, Anstieg
+summit|Gipfel
+(to) manage sth.|etwas schaffen, etwas zustande bringen
+real|echt, wirklich
+downhill|bergab
+energy|Energie, Kraft
+a total of ...|eine Gesamtsumme von ...; insgesamt
+bar|Riegel; Tafel (Schokolade)
+hero|Held/in
+(to) organize|organisieren; ordnen
+(to) revise|überarbeiten; (Lernstoff) wiederholen
+carrot|Möhre, Karotte
+(to) delete|löschen; streichen
+Shall I ...?|Soll ich ...?
+(to) sigh|seufzen
+stone|Stein
+(to) seem (to be/to do)|(zu sein/zu tun) scheinen
+(to) suppose|annehmen, vermuten
+(to) miss|vermissen; verpassen
+actually|eigentlich, übrigens; tatsächlich
+factory|Fabrik
+coal|Kohle
+mine|Bergwerk
+headword|Stichwort (im Wörterbuch)
+part of speech|Wortart
+translation|Übersetzung`,
+"Wörter mit look / come": `(to) look after sb.|aufpassen auf; sich kümmern um
+(to) look around|sich umsehen
+(to) look for sb./sth.|suchen
+(to) look forward to sth.|sich freuen auf
+(to) look into sth.|untersuchen, prüfen
+(to) look up|hochsehen, aufschauen
+(to) look sth. up|nachschlagen
+(to) come across sb./sth.|stoßen auf, (zufällig) treffen
+(to) come down with sth.|bekommen (Krankheit), erkranken an
+(to) come up with sth.|haben, kommen auf (Idee, Vorschlag)
+police|Polizei
+(to) flow|fließen
+someone might like it|jemand könnte es mögen
+argument|Argument
+(to) hate|hassen
+although|obwohl
+(to) spend time/money (on)|Zeit verbringen (mit); Geld ausgeben (für)
+conservation|Umweltschutz`,
+"Snowdonia at night": `narrow|schmal, eng
+(to) be able to do sth.|etwas tun können; fähig sein, in der Lage sein, etwas zu tun
+(to) press|drücken
+finally|endlich, schließlich
+noisy|laut, lärmend, voller Lärm
+(to) enter|betreten, hineingehen in; eintreten
+meal|Mahlzeit, Essen
+silently|lautlos; schweigend
+(to) keep doing sth., kept, kept|etwas immer wieder/immer weiter tun
+corridor|Gang, Korridor
+star|Stern
+magical|zauberhaft, wundervoll; magisch
+(to) lie down, lay, lain|sich hinlegen
+busy|belebt, geschäftig, hektisch
+(to) clear|räumen; abräumen
+breeze|Brise
+(to) have a look (at sth.)|nachschauen; einen Blick auf etwas werfen
+(to) sit up|sich aufsetzen
+wooden|hölzern, Holz-
+wide|weit, breit
+figure|Figur, Gestalt
+note|Note, Ton (Musik); Notiz
+such a ...|so ein/e ...; solch ein/e ...
+(to) make sth. up|sich etwas ausdenken
+(to) argue|streiten; sich streiten
+how to do sth.|wie man etwas macht
+bite|Biss, Bissen
+office|Büro
+(to) behave|sich verhalten, sich benehmen
+mop|Wischmopp
+(to) splash sb.|jn. nass spritzen
+punishment|Bestrafung, Strafe
+point of view|Standpunkt`
+},
+"Unit 3 – A weekend in Liverpool": {
+"Part A": `(to) explore|erkunden, erforschen
+cruise|Kreuzfahrt, Schiffsreise, Bootsfahrt
+stuff|Zeug, Kram
+difference|Unterschied
+guidebook|Reiseführer
+opinion|Meinung
+(to) hang out, hung, hung|abhängen, rumhängen
+submarine|U-Boot
+dock|Hafen
+guys|Leute
+after that|danach
+(to) think sth. of sth./sb.|etwas von etwas/jm. halten
+crossword|Kreuzworträtsel
+factual|sachlich, Sach-, faktisch
+introduction|Einleitung, Einführung
+body|Hauptteil (eines Textes)
+conclusion|Schluss(folgerung)
+schedule|(Zeit-)Plan, Programm
+(to) get/have a day off|einen Tag frei bekommen/haben
+(to) earn|verdienen (Geld)
+experience|Erfahrung(en)
+As John Lennon said ...|Wie John Lennon (einmal) sagte ...
+(to) be born|geboren sein/werden
+(to) grow up, grew up, grown up|erwachsen werden, aufwachsen
+(to) invent|erfinden
+modern|modern
+success|Erfolg
+(to) perform|auftreten (Künstler/in)
+popular (with)|populär, beliebt (bei)
+monument (to)|Denkmal, Monument (für, zum Gedenken an)
+a one-hour concert|ein einstündiges Konzert`,
+"Part B": `banana|Banane
+proud (of)|stolz (auf)
+accent|Akzent
+for hours/weeks/...|seit Stunden/Wochen/...
+since 10 o'clock/last week/...|seit 10 Uhr/letzter Woche/...
+(to) support a team|eine Mannschaft unterstützen, Fan einer Mannschaft sein
+password|Passwort
+stadium|Stadion`,
+"Part C": `leader|Leiter/in
+(to) lead, led, led|führen, leiten
+like|als ob
+on board|an Bord
+(to) photograph|fotografieren
+public|öffentliche(r, s)
+(the) public|die Öffentlichkeit
+absolutely|völlig, absolut
+for ages|seit einer Ewigkeit, ewig lange
+polite|höflich
+impolite|unhöflich
+(to) remember sth.|sich an etwas erinnern; an etwas denken; sich etwas merken
+law|Gesetz
+(to) publish|veröffentlichen, verlegen
+social media|soziale Medien
+permission|Erlaubnis
+situation|Situation
+focus|Mittelpunkt, Schwerpunkt
+nurse|Krankenschwester, Krankenpfleger
+exchange|Austausch`,
+"Part D": `(to) score|Treffer erzielen, Tor schießen
+score|Spielstand, Punktestand
+final|letzte(r, s), End-
+scarf, scarves|Schal
+result|Ergebnis, Resultat
+as a result|folglich
+emotion|Gefühl, Emotion
+including|einschließlich; darunter (auch)
+goalkeeper|Torwart, Torfrau
+referee|Schiedsrichter/in
+pitch|(Sport-)Platz, Spielfeld
+free kick|Freistoß
+(to) pronounce|aussprechen
+(to) order|ordnen; bestellen
+(to) structure|strukturieren, gliedern
+equipment|Ausrüstung
+nature|Natur
+bully|(Schul-)Tyrann
+(to) solve|lösen
+slow motion|Zeitlupe`,
+"A Liverpool hero": `it was no different|es war nicht anders
+canal|Kanal
+(to) shine, shone, shone|scheinen (Sonne)
+laughter|Gelächter
+surface|Oberfläche
+(to) burn|brennen; verbrennen
+(to) drown|ertrinken
+nowhere|nirgendwo; nirgendwohin
+(to) dive in|hineinspringen
+dry|trocken
+(to) save sb. from sth.|jn. von/vor etwas retten
+(to) marry sb.|jn. heiraten
+career|Karriere
+sailor|Seemann, Matrose, Matrosin
+body|Leiche
+local|örtlich, Lokal-
+(to) spread, spread, spread|(sich) ausbreiten, verbreiten
+funeral|Trauerfeier
+(to) take place|stattfinden
+(to) name|(be)nennen`
+},
+"Unit 4 – My trip to Ireland": {
+"Einstieg & Part A": `impression|Eindruck
+march|Marsch, Demonstration
+(to) wave (at sb.)|(jm.) zuwinken
+(to) wave a flag|eine Fahne schwenken
+northern|nördlich, Nord-
+southern|südlich, Süd-
+speed limit|Geschwindigkeitsbegrenzung
+giant|Riese
+coffee|Kaffee
+wonder|Wunder
+cliff|Klippe
+column|Säule
+(to) rise up, rose, risen|aufragen, emporragen
+nearly|fast, beinahe
+(to) form|bilden, formen
+challenge|Herausforderung
+(to) challenge sb. (to sth.)|jn. herausfordern (zu etwas)
+(to) bet, bet, bet|wetten
+(to) be left|übrig sein
+(to) build, built, built|bauen
+legend|Legende, Sage
+curious|wissbegierig, neugierig
+passport|(Reise-)Pass
+ID card|Personalausweis
+airport|Flughafen
+safe|sicher, in Sicherheit
+(to) keep, kept, kept|halten, behalten
+(to) keep sth. warm|etwas warm halten
+(to) keep (on) doing sth.|etwas immer wieder tun, immer weiter tun
+god, God|Gott
+goddess|Göttin
+wedding|Hochzeit, Trauung
+king|König
+normal|normal
+immediately|sofort`,
+"Part B": `border|Grenze
+euro|Euro
+(to) change|wechseln, umtauschen (Geld)
+(to) smoke|rauchen
+pipe|(Tabaks-)Pfeife
+letterbox|Briefkasten
+suit|Anzug
+pot|Gefäß, Topf
+What else can you do?|Was kannst du (sonst) noch tun?
+everybody else|alle anderen; sonst jeder
+someone else|jemand anders
+anything else|sonst noch etwas
+service|Gottesdienst
+by 8 pm|bis (spätestens) 20 Uhr
+(to) have a shower|(sich) duschen
+(to) share sth.|(sich) etwas teilen
+the Atlantic (Ocean)|der Atlantik, der Atlantische Ozean
+advantage|Vorteil
+disadvantage|Nachteil
+beginning|Anfang, Beginn
+guest|Gast
+facial expression|Gesichtsausdruck, Mimik
+interaction|Interaktion, Umgang`,
+"Part C": `owner|Besitzer/in
+weird|seltsam, komisch
+(to) stare (at sb./sth.)|(jn./etwas) anstarren
+(to) joke|scherzen, Witze machen
+sense of humour|(Sinn für) Humor
+(to) survive|überleben
+argument|Streit, Auseinandersetzung
+(to) be starving|einen Riesenhunger haben
+(to) unpack|auspacken
+rude|unhöflich, unverschämt
+trail|Weg, Pfad
+stream|Bach
+ashes|Asche
+boyfriend|Freund
+girlfriend|Freundin
+(to) welcome sb. (to)|jn. begrüßen; jn. willkommen heißen (in)
+regional|regional
+standard|Standard; Standard-
+capital|Hauptstadt
+crown|Krone
+currency|Währung
+the EU|die Europäische Union
+nation|Nation, Volk
+peace|Friede, Frieden
+population|Bevölkerung, Einwohner(zahl)
+president|Präsident/in
+republic|Republik
+state|Staat
+coordinator|Koordinator/in
+layout|Layout, Gestaltung
+editor|Redakteur/in, Herausgeber/in
+research|Recherche, Forschung
+(to) suggest sth. (to sb.)|(jm.) etwas vorschlagen
+discussion|Diskussion
+decision|Entscheidung`,
+"The horse ride": `stable|(Pferde-, Kuh-)Stall
+choice|Wahl, Auswahl
+reins|Zügel
+ditch|Graben
+beyond|jenseits (von); über ... hinaus
+straight|direkt, geradewegs
+shallow|flach, nicht tief
+What's up?|Was gibt's? / Was ist los?
+just as good/bad/...|genauso gut/schlecht/...
+(to) gallop|galoppieren
+distance|Ferne; Entfernung
+below|unten, darunter; unter, unterhalb (von)
+above|oben, darüber; über, oberhalb (von)
+jolt|Ruck, Stoß
+saddle|Sattel
+(to) slip|(aus)rutschen
+butter|Butter
+(to) sink, sank, sunk|sinken
+(to) stretch sth. out|ausstrecken
+direction|Richtung
+(to) dial|wählen (Telefonnummer)
+(to) recognize|erkennen
+tide|Gezeiten, Ebbe und Flut
+signal|Signal, Zeichen
+calm|ruhig
+(to) teach, taught, taught|unterrichten, lehren
+thought|Gedanke
+motor|Motor
+truck|Lastwagen, LKW`
+},
+"Unit 5 – Edinburgh ... and the Highlands": {
+"Einstieg & Part A": `the Highlands|das schottische Hochland
+atmosphere|Atmosphäre, Stimmung
+romantic|romantisch, Liebes-
+sunset|Sonnenuntergang
+bagpiper|Dudelsackpfeifer/in, Sackpfeifer/in
+bagpipes|Dudelsack, Sackpfeife
+sheepdog|Hütehund
+trials|Turnier, Wettkampf
+portion|Portion
+Help yourselves.|Greift zu! / Bedient euch!
+I didn't enjoy myself.|Ich habe mich nicht amüsiert. / Ich hatte keinen Spaß.
+(to) relax|sich entspannen, sich ausruhen
+upset|aufgebracht, gekränkt, mitgenommen
+jealous (of)|neidisch (auf); eifersüchtig (auf)
+(to) control|kontrollieren, beherrschen
+movement|Bewegung
+serious|ernst, ernsthaft
+(to) protect sb./sth. (from sb./sth.)|jn./etwas (be)schützen (vor jm./etwas)
+comfortable|bequem, angenehm
+judge|Richter/in
+(to) escape|fliehen
+escape|Flucht
+split screen|geteilter Bildschirm`,
+"Part B": `flock of sheep/goats|Schafen-/Ziegenherde
+comment|Bemerkung, Kommentar
+volcano|Vulkan
+royal|königlich
+army|Armee
+complicated|kompliziert
+(to) prefer sth. (to sth.)|etwas (einer anderen Sache) vorziehen, etwas lieber tun
+purse|Portemonnaie, Geldbörse
+wallet|Geldbörse (für Männer)
+wee|klein
+(to) make a fuss about sth.|großen Wirbel um etwas machen
+Get lost!|Verzieh dich!
+dishwasher|Geschirrspüler
+typical (of)|typisch (für)
+originally|ursprünglich
+material|Material, Stoff
+well-known|bekannt, wohlbekannt
+classical|klassisch
+flute|Querflöte
+trumpet|Trompete
+violin|Violine, Geige
+summary|Zusammenfassung
+(to) sum sth. up|etwas zusammenfassen
+tradition|Tradition
+search (for)|Durchsuchung; Suche (nach)
+term|Ausdruck, Begriff
+unusual|ungewöhnlich
+usual|gewöhnlich, üblich
+(to) interest sb.|jn. interessieren
+heading|Überschrift
+digital|digital
+slide|Folie (bei Präsentationen)
+(to) fit|passen`,
+"Missing": `missing|verschollen, vermisst
+heather|Heide(kraut)
+tension|Spannung, Anspannung
+whistle|Pfiff
+(to) race|rasen
+in horror|entsetzt
+noise|Geräusch; Lärm
+(to) reach over|die Hand ausstrecken
+(to) beat, beat, beaten|schlagen; besiegen
+(to) read sb.'s mind|jemandes Gedanken lesen
+shepherd|Schäfer/in, Schafhirte/-hirtin
+(to) burst into tears, burst, burst|in Tränen ausbrechen
+volunteer|Freiwillige(r), Ehrenamtliche(r)
+gently|behutsam, sanft
+awake|wach
+(to) knock (on sth.)|(an)klopfen (an etwas)
+memorial|Denkmal, Gedenk-
+in second place|auf dem zweiten Platz, an zweiter Stelle`
+}
+};
+
+// ---- Daten aufbereiten
+const UNITS = Object.entries(RAW).map(([name, parts], ui) => ({
+  name, parts: Object.entries(parts).map(([pn, txt], pi) => ({
+    id: ui + '-' + pi, name: pn,
+    words: txt.trim().split('\n').map(l => { const [en, de] = l.split('|'); return {en: en.trim(), de: de.trim(), unit: name, part: pn}; })
+  }))
+}));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k, d){ try { const v = localStorage.getItem('vt3-' + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+                set(k, v){ try { localStorage.setItem('vt3-' + k, JSON.stringify(v)); } catch(e){} } };
+
+let sel = new Set(store.get('sel', ['0-0']));
+let opt = Object.assign({dir: 'de-en', mode: 'type', amount: '20'}, store.get('opt', {}));
+let weak = store.get('weak', {}); // en -> Zähler falscher Antworten
+let known = store.get('known', {}); // en -> true (zuletzt richtig) / false (zuletzt falsch)
+let log = store.get('log', []); // Sitzungen: {d, s (Sekunden), n, r}
+let sess = null;
+const today = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0'); };
+const mins = sec => Math.round(sec / 60);
+
+const $ = id => document.getElementById(id);
+
+function renderUnits(){
+  $('units').innerHTML = UNITS.map((u, ui) => {
+    const ids = u.parts.map(p => p.id), all = ids.every(i => sel.has(i)), some = ids.some(i => sel.has(i));
+    const n = u.parts.reduce((a, p) => a + p.words.length, 0);
+    return `<div class="u ${some ? 'on' : ''}"><button class="t" data-u="${ui}">${esc(u.name)} <span class="n">· ${n} Wörter ${all ? '✓' : ''}</span></button>` +
+      u.parts.map(p => `<label><input type="checkbox" data-p="${p.id}" ${sel.has(p.id) ? 'checked' : ''}> ${esc(p.name)} <span class="n">(${p.words.length})</span></label>`).join('') + '</div>';
+  }).join('');
+  const pool = pickPool();
+  $('count').textContent = pool.length ? pool.length + ' Wörter ausgewählt' : 'Bitte mindestens einen Teil auswählen.';
+  $('start').disabled = !pool.length;
+  const nw = pool.filter(w => weak[w.en]).length;
+  $('weakinfo').textContent = nw ? nw + ' davon hast du schon mal falsch gehabt – die kommen öfter dran.' : '';
+  $('tbl').innerHTML = '<table>' + UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).map(p =>
+    `<tr class="sec"><td colspan="2">${esc(u.name.split(' –')[0])} · ${esc(p.name)}</td></tr>` +
+    p.words.map(w => `<tr><td>${esc(w.en)}</td><td>${esc(w.de)}</td></tr>`).join(''))).join('') + '</table>';
+  store.set('sel', [...sel]);
+  renderStats();
+}
+function renderStats(){
+  const all = UNITS.flatMap(u => u.parts.flatMap(p => p.words));
+  const keys = new Set(all.map(w => w.en));
+  const kn = [...keys].filter(k => known[k] === true).length;
+  const t0 = today(), wk = new Date(); wk.setDate(wk.getDate() - 6);
+  const wkS = wk.getFullYear() + '-' + String(wk.getMonth()+1).padStart(2,'0') + '-' + String(wk.getDate()).padStart(2,'0');
+  const sum = f => log.filter(f).reduce((a, x) => a + x.s, 0);
+  const tToday = sum(x => x.d === t0), tWeek = sum(x => x.d >= wkS);
+  const days = new Set(log.filter(x => x.d >= wkS).map(x => x.d)).size;
+  const rows = UNITS.map(u => { const ks = [...new Set(u.parts.flatMap(p => p.words.map(w => w.en)))];
+    const k = ks.filter(x => known[x] === true).length; return {name: u.name.split(' \u2013')[0], k, n: ks.length}; });
+  $('stats').innerHTML = `<div class="kpi"><div><b>${mins(tToday)}</b><span>Min. heute</span></div><div><b>${mins(tWeek)}</b><span>Min. in 7 Tagen (${days} Tage)</span></div><div><b>${kn}</b><span>von ${keys.size} Wörtern gekonnt</span></div></div>` +
+    rows.map(r => `<div class="ub"><span>${esc(r.name)}</span><span class="tr"><i style="width:${Math.round(r.k / r.n * 100)}%"></i></span><span class="v">${r.k} / ${r.n}</span></div>`).join('') +
+    `<p class="hint">\u201eGekonnt\u201c hei\u00dft: beim letzten Abfragen richtig. Gez\u00e4hlt wird nur aktive \u00dcbungszeit.</p>
+    <div class="row"><a class="btn yes" id="wa" target="_blank" rel="noopener">Bericht per WhatsApp schicken</a><button class="btn alt" id="cp">Bericht kopieren</button></div>`;
+  const rep = report(rows, kn, keys.size, tToday, tWeek, days);
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(rep);
+  $('cp').onclick = async () => { try { await navigator.clipboard.writeText(rep); $('cp').textContent = 'Kopiert \u2713'; } catch(e) { $('cp').textContent = 'Kopieren nicht m\u00f6glich'; } };
+}
+function report(rows, kn, total, tToday, tWeek, days){
+  const last = log.slice(-5).reverse().map(x => `\u2022 ${x.d.split('-').reverse().join('.')}: ${x.r} von ${x.n} richtig, ${Math.max(1, mins(x.s))} Min.`).join('\n');
+  return `Vokabeltrainer \u2013 Bericht vom ${today().split('-').reverse().join('.')}\n` +
+    `Heute ge\u00fcbt: ${mins(tToday)} Min.\nLetzte 7 Tage: ${mins(tWeek)} Min. an ${days} Tagen\nGekonnt: ${kn} von ${total} W\u00f6rtern\n\n` +
+    rows.map(r => `${r.name}: ${r.k} / ${r.n}`).join('\n') + (last ? `\n\nLetzte Runden:\n${last}` : '');
+}
+function pickPool(){ return UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).flatMap(p => p.words)); }
+
+$('units').addEventListener('click', e => {
+  const b = e.target.closest('button.t');
+  if (b){ const ids = UNITS[b.dataset.u].parts.map(p => p.id), all = ids.every(i => sel.has(i));
+    ids.forEach(i => all ? sel.delete(i) : sel.add(i)); renderUnits(); }
+});
+$('units').addEventListener('change', e => { const p = e.target.dataset.p; if (!p) return; e.target.checked ? sel.add(p) : sel.delete(p); renderUnits(); });
+
+for (const g of ['dir', 'mode', 'amount']){
+  const el = $(g);
+  el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === opt[g]));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    opt[g] = b.dataset.v; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); store.set('opt', opt); });
+}
+
+// ---- Antwortprüfung
+function clean(s){
+  return s.toLowerCase().replace(/[’`´]/g, "'").replace(/[.!?…]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^to /, '');
+}
+function variants(alt){
+  const out = new Set();
+  const a = alt.trim();
+  [a.replace(/\([^)]*\)/g, ''), a.replace(/[()]/g, '')].forEach(v => {
+    const c = clean(v); if (c) out.add(c);
+    const d = clean(v.replace(/\b(sb|sth|jn|jm|js|jdn|jdm)\b\.?/gi, '').replace(/\b(etwas|jemanden|jemandem)\b/gi, ''));
+    if (d) out.add(d);
+  });
+  return out;
+}
+function accepted(w, target){
+  const set = new Set();
+  if (target === 'en'){
+    const alts = [w.en, w.en.split(',')[0], ...w.en.split(/\s*,\s*/).filter(x => /^(\(to\) )?[a-z]/i.test(x) && w.en.includes(' '))];
+    if (/^god, God$/.test(w.en)) alts.push('god');
+    alts.forEach(a => variants(a).forEach(v => set.add(v)));
+  } else {
+    const alts = [w.de, ...w.de.split(/\s*[;,]\s*|\s+\/\s+/)];
+    alts.forEach(a => variants(a).forEach(v => set.add(v)));
+  }
+  return set;
+}
+function lev(a, b){
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9;
+  let p = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++){ const c = [i];
+    for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j-1] + 1, p[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); p = c; }
+  return p[n];
+}
+function check(input, w, target){
+  const set = accepted(w, target);
+  const ins = [...variants(input)];
+  if (ins.some(i => set.has(i))) return 'ok';
+  const close = ins.some(i => [...set].some(s => s.length > 4 && lev(i, s) === 1));
+  return close ? 'close' : 'wrong';
+}
+
+// ---- Abfrage
+let Q = [], qi = 0, right = 0, wrongList = [], cur = null, answered = false;
+
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+$('start').addEventListener('click', () => {
+  let pool = pickPool();
+  // schwache Wörter doppelt in den Topf, damit sie öfter gezogen werden
+  let bag = shuffle(pool.flatMap(w => weak[w.en] ? [w, w] : [w]));
+  const seen = new Set(); bag = bag.filter(w => !seen.has(w.en + w.de) && seen.add(w.en + w.de));
+  const n = opt.amount === 'all' ? bag.length : Math.min(+opt.amount, bag.length);
+  Q = bag.slice(0, n).map(w => ({w, dir: opt.dir === 'mix' ? (Math.random() < .5 ? 'de-en' : 'en-de') : opt.dir}));
+  qi = 0; right = 0; wrongList = [];
+  sess = {d: today(), s: 0, n: 0, r: 0, last: Date.now()};
+  $('setup').classList.add('hide'); $('quiz').classList.remove('hide');
+  show();
+});
+$('quit').addEventListener('click', backToSetup);
+function saveSess(){ if (sess && sess.n){ log.push({d: sess.d, s: Math.round(sess.s), n: sess.n, r: sess.r}); if (log.length > 400) log = log.slice(-400); store.set('log', log); } sess = null; }
+function backToSetup(){ saveSess(); $('quiz').classList.add('hide'); $('setup').classList.remove('hide'); renderUnits(); window.scrollTo(0, 0); }
+
+function show(){
+  answered = false;
+  $('prog').style.width = (qi / Q.length * 100) + '%';
+  if (qi >= Q.length) return finish();
+  cur = Q[qi];
+  const {w, dir} = cur, ask = dir === 'de-en' ? w.de : w.en, target = dir === 'de-en' ? 'en' : 'de';
+  $('where').textContent = w.unit.split(' –')[0] + ' · ' + w.part;
+  $('pos').textContent = (qi + 1) + ' / ' + Q.length;
+  const lang = dir === 'de-en' ? 'Was heißt auf Englisch …' : 'Was heißt auf Deutsch …';
+  let h = `<div class="q"><div class="lang">${lang}</div><div class="w">${esc(ask)}</div></div><div class="a">`;
+  if (opt.mode === 'type'){
+    h += `<form id="f"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${target === 'en' ? 'English' : 'Deutsch'}"></form>
+      <div class="row"><button class="btn" id="ok">Prüfen</button><button class="btn alt" id="skip">Weiß ich nicht</button></div><div id="fb"></div>`;
+  } else {
+    h += `<div class="row"><button class="btn" id="reveal">Lösung zeigen</button></div><div id="fb"></div>`;
+  }
+  $('body').innerHTML = h + '</div>';
+  if (opt.mode === 'type'){
+    const inp = $('in'); inp.focus();
+    $('f').addEventListener('submit', e => { e.preventDefault(); answered ? next() : grade(inp.value); });
+    $('ok').addEventListener('click', () => answered ? next() : grade(inp.value));
+    $('skip').addEventListener('click', () => grade(''));
+  } else {
+    $('reveal').addEventListener('click', () => {
+      $('reveal').parentElement.remove();
+      $('fb').innerHTML = `<div class="fb" style="background:var(--blue2)">${esc(target === 'en' ? w.en : w.de)}</div>
+        <div class="row"><button class="btn no" id="nk">Nicht gewusst</button><button class="btn yes" id="kk">Gewusst</button></div>`;
+      $('kk').addEventListener('click', () => { mark(true); next(); });
+      $('nk').addEventListener('click', () => { mark(false); next(); });
+    });
+  }
+}
+function mark(ok){
+  const k = cur.w.en;
+  known[k] = ok; store.set('known', known);
+  if (sess){ const now = Date.now(); sess.s += Math.min((now - sess.last) / 1000, 60); sess.last = now; sess.n++; if (ok) sess.r++; }
+  if (ok){ right++; if (weak[k]){ weak[k]--; if (weak[k] <= 0) delete weak[k]; } }
+  else { wrongList.push(cur); weak[k] = (weak[k] || 0) + 1; }
+  store.set('weak', weak);
+}
+function grade(val){
+  answered = true;
+  const {w, dir} = cur, target = dir === 'de-en' ? 'en' : 'de', sol = target === 'en' ? w.en : w.de;
+  let r = val.trim() ? check(val, w, target) : 'wrong';
+  // Tippfehler: im Deutschen zählt es, im Englischen (Rechtschreibung!) nicht
+  if (r === 'close' && target === 'de') r = 'ok-typo';
+  const ok = r === 'ok' || r === 'ok-typo';
+  mark(ok);
+  const msg = r === 'ok' ? 'Richtig!' : r === 'ok-typo' ? 'Richtig – kleiner Tippfehler.' : r === 'close' ? 'Fast! Achte auf die Schreibweise.' : (val.trim() ? 'Leider falsch.' : 'Hier die Lösung:');
+  $('fb').innerHTML = `<div class="fb ${ok ? 'r' : 'f'}">${msg}<span class="sol">${esc(sol)}</span></div>` +
+    (!ok && val.trim() ? '<div class="row"><button class="btn alt" id="mine">Ich hatte doch recht</button></div>' : '');
+  $('ok').textContent = 'Weiter'; $('skip').remove(); $('in').readOnly = true;
+  $('ok').focus();
+  const m = $('mine');
+  if (m) m.addEventListener('click', () => { wrongList.pop(); weak[w.en]--; if (weak[w.en] <= 0) delete weak[w.en]; store.set('weak', weak); right++; known[w.en] = true; store.set('known', known); if (sess) sess.r++; next(); });
+}
+function next(){ qi++; show(); }
+
+function finish(){
+  saveSess();
+  $('where').textContent = 'Fertig'; $('pos').textContent = '';
+  const pct = Math.round(right / Q.length * 100);
+  const praise = pct === 100 ? 'Perfekt!' : pct >= 80 ? 'Sehr gut!' : pct >= 50 ? 'Gut – da geht noch was.' : 'Weiter üben, das wird!';
+  let h = `<div class="end"><div class="big">${right} / ${Q.length}</div><p><b>${praise}</b></p>`;
+  if (wrongList.length){
+    h += `<p class="hint">Diese Wörter solltest du dir noch mal ansehen:</p><ul class="miss">` +
+      wrongList.map(x => `<li><b>${esc(x.w.en)}</b><span>${esc(x.w.de)}</span></li>`).join('') + '</ul>' +
+      `<div class="row"><button class="btn no" id="again">Nur die falschen wiederholen</button></div>`;
+  }
+  h += `<div class="row"><button class="btn alt" id="back">Zur Auswahl</button></div></div>`;
+  $('body').innerHTML = h;
+  $('back').addEventListener('click', backToSetup);
+  const a = $('again');
+  if (a) a.addEventListener('click', () => { Q = shuffle(wrongList.slice()); qi = 0; right = 0; wrongList = []; sess = {d: today(), s: 0, n: 0, r: 0, last: Date.now()}; show(); });
+}
+
+renderUnits();
+}
+</script>
+</body>
+</html>
