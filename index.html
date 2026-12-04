@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vokabeltrainer Access 3</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Vokabeln üben</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: freundlich, klar, für einen 12-Jährigen – ruhig, nicht verspielt
-   IDEA: die Vocabulary-Seiten im Access-Buch – stahlblaue Kopfleiste, Karteikarte
+   IDEA: die Vokabelseiten im Schulbuch – stahlblaue Kopfleiste, Karteikarte
    PICTURE: die große Abfragekarte selbst ist das Bild
    COLOUR and TYPE: Stahlblau des Buchs, weiße Karte, Rot wie das "!" im Buch; Nunito
    LAYOUT: Kopfband, Unit-Kacheln, darunter die Karte in einer Spalte */
@@ -51,6 +52,7 @@ h2{font-size:22px;margin:26px 0 10px}
 .fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700}
 .fb.r{background:light-dark(#e3f5ea,#163524);color:light-dark(#11643a,#8be0ac)}
 .fb.f{background:light-dark(#fde7e6,#3a1918);color:light-dark(#a3221c,#ffa39e)}
+.fb.h{background:light-dark(#fff4d6,#3a2e10);color:light-dark(#7a5300,#ffd479)}
 .fb .sol{display:block;font-weight:500;color:var(--ink);margin-top:4px}
 .end{padding:26px 18px;text-align:center}
 .end .big{font-size:52px;font-weight:800;line-height:1}
@@ -77,7 +79,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 </style>
 </head>
 <body>
-<header><h1>Vokabeltrainer</h1><p>English G Access 3 · Klasse 7 · Units 1–5</p></header>
+<header><h1>Vokabeltrainer</h1><p>Englisch · Klasse 7 · Units 1–5</p></header>
 <main>
 <section id="setup">
   <h2>1. Was willst du üben?</h2>
@@ -798,7 +800,7 @@ function check(input, w, target){
 }
 
 // ---- Abfrage
-let Q = [], qi = 0, right = 0, wrongList = [], cur = null, answered = false;
+let Q = [], qi = 0, right = 0, wrongList = [], cur = null, answered = false, tries = 0;
 
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -819,7 +821,7 @@ function saveSess(){ if (sess && sess.n){ log.push({d: sess.d, s: Math.round(ses
 function backToSetup(){ saveSess(); $('quiz').classList.add('hide'); $('setup').classList.remove('hide'); renderUnits(); window.scrollTo(0, 0); }
 
 function show(){
-  answered = false;
+  answered = false; tries = 0;
   $('prog').style.width = (qi / Q.length * 100) + '%';
   if (qi >= Q.length) return finish();
   cur = Q[qi];
@@ -850,26 +852,45 @@ function show(){
     });
   }
 }
-function mark(ok){
+function mark(ok, second){
   const k = cur.w.en;
   known[k] = ok; store.set('known', known);
   if (sess){ const now = Date.now(); sess.s += Math.min((now - sess.last) / 1000, 60); sess.last = now; sess.n++; if (ok) sess.r++; }
-  if (ok){ right++; if (weak[k]){ weak[k]--; if (weak[k] <= 0) delete weak[k]; } }
+  if (ok){ right++; if (weak[k] && !second){ weak[k]--; if (weak[k] <= 0) delete weak[k]; } }
   else { wrongList.push(cur); weak[k] = (weak[k] || 0) + 1; }
   store.set('weak', weak);
 }
+function hintFor(w, target){
+  // Hauptbedeutung ohne (to), Klammern und Zusatzformen
+  let m = target === 'en' ? w.en.split(',')[0] : w.de.split(/\s*[;,]\s*|\s+\/\s+/)[0];
+  m = m.replace(/\([^)]*\)/g, ' ').replace(/\b(sb|sth|jn|jm)\b\.?/g, ' ').replace(/\s+/g, ' ').trim();
+  const words = m.split(' ').filter(Boolean);
+  const first = m.charAt(0);
+  if (words.length > 1) return `Tipp: Die Lösung beginnt mit „${first}“ und besteht aus ${words.length} Wörtern.`;
+  return `Tipp: Das Wort beginnt mit „${first}“ und hat ${m.length} Buchstaben.`;
+}
 function grade(val){
-  answered = true;
   const {w, dir} = cur, target = dir === 'de-en' ? 'en' : 'de', sol = target === 'en' ? w.en : w.de;
   let r = val.trim() ? check(val, w, target) : 'wrong';
   // Tippfehler: im Deutschen zählt es, im Englischen (Rechtschreibung!) nicht
   if (r === 'close' && target === 'de') r = 'ok-typo';
-  const ok = r === 'ok' || r === 'ok-typo';
-  mark(ok);
-  const msg = r === 'ok' ? 'Richtig!' : r === 'ok-typo' ? 'Richtig – kleiner Tippfehler.' : r === 'close' ? 'Fast! Achte auf die Schreibweise.' : (val.trim() ? 'Leider falsch.' : 'Hier die Lösung:');
+  let ok = r === 'ok' || r === 'ok-typo';
+  // Erster Fehlversuch: Hinweis statt Lösung, nochmal probieren
+  if (!ok && val.trim() && tries === 0){
+    tries = 1;
+    const msg = r === 'close' ? 'Rechtschreibfehler! Schau dir die Schreibweise noch mal genau an.' : 'Noch nicht richtig – versuch es noch einmal.';
+    $('fb').innerHTML = `<div class="fb h">${msg}<span class="sol">${r === 'close' ? 'Du bist ganz nah dran.' : esc(hintFor(w, target))}</span></div>`;
+    const inp = $('in'); inp.focus(); inp.select();
+    $('ok').textContent = 'Nochmal prüfen';
+    return;
+  }
+  answered = true;
+  const second = tries > 0;
+  mark(ok, second);
+  const msg = r === 'ok' ? (second ? 'Richtig – im zweiten Versuch!' : 'Richtig!') : r === 'ok-typo' ? 'Richtig – kleiner Tippfehler.' : r === 'close' ? 'Leider immer noch ein Rechtschreibfehler. So schreibt man es:' : (val.trim() ? 'Leider falsch. Die Lösung ist:' : 'Hier die Lösung:');
   $('fb').innerHTML = `<div class="fb ${ok ? 'r' : 'f'}">${msg}<span class="sol">${esc(sol)}</span></div>` +
     (!ok && val.trim() ? '<div class="row"><button class="btn alt" id="mine">Ich hatte doch recht</button></div>' : '');
-  $('ok').textContent = 'Weiter'; $('skip').remove(); $('in').readOnly = true;
+  $('ok').textContent = 'Weiter'; const sk = $('skip'); if (sk) sk.remove(); $('in').readOnly = true;
   $('ok').focus();
   const m = $('mine');
   if (m) m.addEventListener('click', () => { wrongList.pop(); weak[w.en]--; if (weak[w.en] <= 0) delete weak[w.en]; store.set('weak', weak); right++; known[w.en] = true; store.set('known', known); if (sess) sess.r++; next(); });
