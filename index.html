@@ -795,7 +795,7 @@ function check(input, w, target){
   const set = accepted(w, target);
   const ins = [...variants(input)];
   if (ins.some(i => set.has(i))) return 'ok';
-  const close = ins.some(i => [...set].some(s => s.length > 4 && lev(i, s) === 1));
+  const close = ins.some(i => [...set].some(s => s.length >= 4 && lev(i, s) === 1));
   return close ? 'close' : 'wrong';
 }
 
