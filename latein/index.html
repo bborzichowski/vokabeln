@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Latein üben</title>
+<style>
+:root{--rot:#c2412d;--rot2:#f8e6df;--blau:#2b4c7e;--blau2:#e4ebf6;--sand:#faf6ee;--text:#222;--grau:#6b6b6b;--gruen:#2e7d32;--gruen2:#e2f2e3;--fehler:#c62828;--fehler2:#fde8e8;--linie:#e4dccb;--gelb:#fff4c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--sand);color:var(--text);font-size:17px;line-height:1.45}
+header{background:var(--blau);color:#fff;padding:14px 16px 0}
+.wrap{max-width:860px;margin:0 auto}
+h1{margin:0 0 10px;font-size:1.5rem;font-weight:700;letter-spacing:.3px}
+h1 span{color:#ffd9cf}
+.tabs{display:flex;gap:6px}
+.tabs button{border:0;background:rgba(255,255,255,.15);color:#fff;font:inherit;font-weight:600;padding:10px 18px;border-radius:10px 10px 0 0;cursor:pointer}
+.tabs button.on{background:var(--sand);color:var(--blau)}
+main{padding:16px}
+.box{background:#fff;border:1px solid var(--linie);border-radius:14px;padding:16px;margin-bottom:14px}
+.label{font-size:.85rem;font-weight:700;color:var(--grau);text-transform:uppercase;letter-spacing:.5px;margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.label,.row+.row{margin-top:12px}
+.chip{border:2px solid var(--linie);background:#fff;color:var(--text);font:inherit;padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.chip.on{border-color:var(--rot);background:var(--rot);color:#fff}
+.chip.lek{min-width:46px}
+.chip:disabled{opacity:.4;cursor:default}
+.hint{color:var(--grau);font-size:.9rem}
+.btn{border:0;background:var(--rot);color:#fff;font:inherit;font-weight:700;padding:11px 22px;border-radius:10px;cursor:pointer}
+.btn.blau{background:var(--blau)}
+.btn.hell{background:var(--blau2);color:var(--blau)}
+.btn.gruen{background:var(--gruen)}
+.btn.grau{background:#ddd;color:#333}
+.btn:disabled{opacity:.5;cursor:default}
+.lat{font-family:Georgia,"Times New Roman",serif}
+.karte{text-align:center;padding:26px 16px}
+.wort{font-size:2rem;font-weight:700;color:var(--blau)}
+.wort.de{color:var(--text);font-size:1.6rem}
+.art{color:var(--grau);font-size:.95rem;margin-top:4px}
+.rueck{margin-top:18px;padding-top:16px;border-top:2px dashed var(--linie)}
+.info{color:var(--grau)}
+.fort{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.balken{height:8px;background:var(--linie);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.balken div{height:100%;background:var(--rot);width:0;transition:width .3s}
+input[type=text]{font:inherit;font-size:1.2rem;padding:10px 12px;border:2px solid var(--linie);border-radius:10px;width:100%;max-width:420px}
+input[type=text]:focus{outline:none;border-color:var(--blau)}
+.ok{background:var(--gruen2);border:2px solid var(--gruen);border-radius:12px;padding:12px;margin-top:14px}
+.falsch{background:var(--fehler2);border:2px solid var(--fehler);border-radius:12px;padding:12px;margin-top:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:16px}
+.opt{border:2px solid var(--linie);background:#fff;font:inherit;padding:12px;border-radius:12px;cursor:pointer;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--blau)}
+.opt.richtig{border-color:var(--gruen);background:var(--gruen2)}
+.opt.daneben{border-color:var(--fehler);background:var(--fehler2)}
+.opt:disabled{cursor:default;color:inherit}
+.check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;cursor:pointer;background:#fff}
+.check input{width:20px;height:20px}
+.check.richtig{border-color:var(--gruen);background:var(--gruen2)}
+.check.daneben{border-color:var(--fehler);background:var(--fehler2)}
+.themen{display:grid;gap:8px}
+.thema{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer}
+.thema:hover{background:var(--sand)}
+.thema input{width:20px;height:20px;margin-top:2px;flex:none}
+.g{display:inline-block;font-size:.78rem;font-weight:700;color:var(--blau);background:var(--blau2);border-radius:6px;padding:1px 6px;margin-left:6px}
+.aufgabe{font-size:1.15rem}
+.satz{font-size:1.5rem;margin:14px 0;line-height:2.1}
+.satz .grp{padding:2px 4px;border-radius:6px}
+.satz .ziel{background:var(--gelb);border-bottom:3px solid var(--rot);font-weight:700}
+table.tab{border-collapse:collapse;margin-top:12px;width:100%;max-width:560px}
+table.tab td,table.tab th{border-bottom:1px solid var(--linie);padding:7px 8px;text-align:left}
+table.tab th{font-size:.9rem;color:var(--grau)}
+table.tab input[type=text]{font-size:1.05rem;padding:6px 8px;max-width:220px}
+table.tab input.richtig{border-color:var(--gruen);background:var(--gruen2)}
+table.tab input.daneben{border-color:var(--fehler);background:var(--fehler2)}
+.korr{color:var(--gruen);font-weight:700;margin-left:6px}
+select{font:inherit;padding:6px 8px;border:2px solid var(--linie);border-radius:8px;background:#fff}
+select.richtig{border-color:var(--gruen);background:var(--gruen2)}
+select.daneben{border-color:var(--fehler);background:var(--fehler2)}
+.liste{width:100%;border-collapse:collapse;font-size:.95rem}
+.liste td,.liste th{padding:6px 8px;border-bottom:1px solid var(--linie);vertical-align:top;text-align:left}
+.liste tr.lk th{background:var(--blau2);color:var(--blau);font-size:1rem}
+.liste .lat{font-weight:700;color:var(--blau)}
+.stern{color:var(--rot);font-weight:700}
+.unten{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.punkte{font-weight:700}
+.punkte .r{color:var(--gruen)}.punkte .f{color:var(--fehler)}
+.versteckt{display:none!important}
+.zusammen{text-align:center}
+.zusammen .gross{font-size:2.2rem;font-weight:800;color:var(--blau)}
+kbd{background:#eee;border-radius:4px;padding:0 5px;font-size:.85rem}
+@media (max-width:560px){body{font-size:16px}.wort{font-size:1.7rem}.satz{font-size:1.3rem}h1{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Latein <span>üben</span></h1>
+  <div class="tabs">
+    <button id="tabVok" class="on" onclick="zeigeTab('vok')">Vokabeln</button>
+    <button id="tabGram" onclick="zeigeTab('gram')">Grammatik</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <!-- Auswahl Lektion (für beide Bereiche) -->
+  <section class="box" id="auswahl">
+    <p class="label">Lektion</p>
+    <div class="row" id="lekKnoepfe"></div>
+    <p class="label" style="margin-top:12px">Umfang</p>
+    <div class="row">
+      <button class="chip" id="umNur" onclick="setUmfang(false)"></button>
+      <button class="chip" id="umBis" onclick="setUmfang(true)"></button>
+    </div>
+    <p class="hint" id="lekTitel" style="margin:10px 0 0"></p>
+  </section>
+
+  <!-- ===== VOKABELN ===== -->
+  <section id="vok">
+    <div class="box" id="vokStart">
+      <p class="label">Wie möchtest du üben?</p>
+      <div class="row" id="vokModus">
+        <button class="chip on" data-m="karte">Karteikarten</button>
+        <button class="chip" data-m="tippen">Eintippen</button>
+        <button class="chip" data-m="wahl">Auswählen</button>
+      </div>
+      <p class="label" style="margin-top:12px">Richtung</p>
+      <div class="row" id="vokRichtung">
+        <button class="chip on" data-r="ld">Latein → Deutsch</button>
+        <button class="chip" data-r="dl">Deutsch → Latein</button>
+      </div>
+      <p class="label" style="margin-top:12px">Welche Wörter?</p>
+      <div class="row" id="vokFilter">
+        <button class="chip on" data-f="alle">Alle</button>
+        <button class="chip" data-f="schwer">Nur schwierige</button>
+        <button class="chip" data-f="20">20 zufällige</button>
+      </div>
+      <p class="hint" id="vokAnzahl"></p>
+      <div class="unten">
+        <button class="btn" onclick="vokStarten()">Los geht's!</button>
+        <button class="btn hell" onclick="zeigeListe()">Wortliste ansehen</button>
+      </div>
+    </div>
+    <div class="box versteckt" id="vokSpiel"></div>
+    <div class="box versteckt" id="vokListe"></div>
+  </section>
+
+  <!-- ===== GRAMMATIK ===== -->
+  <section id="gram" class="versteckt">
+    <div class="box" id="gramStart">
+      <p class="label">Was möchtest du üben?</p>
+      <div class="themen" id="themenListe"></div>
+      <div class="unten">
+        <button class="btn" onclick="gramStarten()">Los geht's!</button>
+        <button class="btn hell" onclick="alleThemen(true)">Alle an</button>
+        <button class="btn grau" onclick="alleThemen(false)">Alle aus</button>
+      </div>
+      <p class="hint" style="margin-top:12px">Tipp: Die Längenstriche (ā, ē, ī, ō, ū) musst du beim Eintippen nicht schreiben.</p>
+    </div>
+    <div class="box versteckt" id="gramSpiel"></div>
+  </section>
+</main>
+
+<script>
+/* ================================================================
+   DATEN  –  Lektionen, Vokabeln, Grammatik
+   Neue Lektionen: in LEK, VOC, NOUNS, VERBS und SAETZE ergänzen.
+   ================================================================ */
+const LEK = [
+  {n:0, k:'S', t:'Salvē! Willkommen im alten Rom'},
+  {n:1, k:'1', t:'Wohnen im alten Rom'},
+  {n:2, k:'2', t:'Die römische Hausgemeinschaft'},
+  {n:3, k:'3', t:'Auf dem Land'},
+  {n:4, k:'4', t:'In der Schule'}
+];
+const lekName = n => n===0 ? 'Salvē' : 'Lektion '+n;
+
+// [Lektion, Latein, 2. Spalte, Deutsch, (Zusatz-Akzeptanz)]
+const VOC_RAW = [
+ [0,'Salvē!','','Sei gegrüßt!'],
+ [0,'pater','patrem m.','der Vater'],
+ [0,'māter','mātrem f.','die Mutter'],
+ [0,'fīlius','fīlium m.','der Sohn'],
+ [0,'fīlia','fīliam f.','die Tochter'],
+ [0,'avus','avum m.','der Großvater'],
+ [0,'servus','servum m.','der Sklave'],
+ [0,'serva','servam f.','die Sklavin'],
+ [0,'catella','catellam f.','das Hündchen'],
+ [0,'hīc','Adv.','hier'],
+ [0,'est','','er/sie/es ist; es gibt'],
+ [0,'dominus','dominum m.','der Herr, der Hausherr'],
+ [0,'clāmāre','clāmō','rufen'],
+ [0,'venīre','veniō','kommen'],
+ [0,'domina','dominam f.','die Hausherrin'],
+ [0,'labōrāre','labōrō','arbeiten'],
+ [0,'lūdere','lūdō','spielen'],
+ [0,'cantāre','cantō','singen'],
+ [0,'et','Konj.','und'],
+ [0,'gaudēre','gaudeō','sich freuen'],
+ [0,'currere','currō','laufen'],
+
+ [1,'nam','Konj.','denn'],
+ [1,'hodiē','Adv.','heute'],
+ [1,'familia','familiam f.','die Hausgemeinschaft, die Familie'],
+ [1,'exspectāre','exspectō','erwarten'],
+ [1,'subitō','Adv.','plötzlich'],
+ [1,'clāmor','clāmōrem m.','der Lärm, das Geschrei, der Ruf'],
+ [1,'audīre','audiō','hören, zuhören'],
+ [1,'rogāre','rogō','fragen'],
+ [1,'quid?','','was?'],
+ [1,'quaerere','quaerō','suchen'],
+ [1,'nōn','','nicht'],
+ [1,'vidēre','videō','sehen'],
+ [1,'sed','Konj.','aber, sondern'],
+ [1,'ubi?','','wo?'],
+ [1,'ecce!','+ Nom./Akk.','sieh(e)!, sieh(e) da!'],
+ [1,'intrāre','intrō','betreten'],
+ [1,'tum','Adv.','dann, darauf, da (zeitlich)'],
+ [1,'ibī','Adv.','dort'],
+ [1,'nunc','Adv.','nun, jetzt'],
+ [1,'etiam','Konj.','auch'],
+ [1,'rīdēre','rīdeō','lachen'],
+ [1,'tenēre','teneō','halten'],
+
+ [2,'amāre','amō','lieben, mögen'],
+ [2,'soror','sorōrem f.','die Schwester'],
+ [2,'respondēre','respondeō','antworten'],
+ [2,'iterum','Adv.','wieder'],
+ [2,'statim','Adv.','sofort'],
+ [2,'puer','puerum m.','das Kind, der Junge'],
+ [2,'puella','puellam f.','das Mädchen'],
+ [2,'frāter','frātrem m.','der Bruder'],
+ [2,'itaque','Adv.','deshalb'],
+ [2,'sunt','','sie sind'],
+ [2,'culīna','culīnam f.','die Küche'],
+ [2,'dēbēre','dēbeō','müssen'],
+ [2,'nōn dēbēre','','nicht dürfen'],
+ [2,'adhūc','Adv.','bis jetzt, noch'],
+ [2,'illīc','Adv.','dort'],
+ [2,'līberī','līberōs m. Pl.','die Kinder'],
+ [2,'vir','virum m.','der Mann'],
+ [2,'ātrium','ātrium n.','das Atrium (Empfangsraum eines römischen Hauses)'],
+ [2,'ōtium','ōtium n.','die Ruhe, die Freizeit'],
+ [2,'parentēs','parentēs m. Pl.','die Eltern'],
+ [2,'peristȳlium','peristȳlium n.','das Peristyl (von Säulen umgebener Innenhof)'],
+ [2,'officium','officium n.','die Pflicht'],
+ [2,'explēre','expleō','erfüllen'],
+ [2,'Salvēte!','','Seid gegrüßt!'],
+ [2,'dīcere','dīcō','sagen'],
+ [2,'cūr?','Adv.','warum?'],
+ [2,'semper','Adv.','immer'],
+ [2,'placēre','placeō','gefallen, Spaß machen'],
+ [2,'labor','labōrem m.','die Mühe, die Arbeit'],
+ [2,'neglegere','neglegō','vernachlässigen, nicht beachten'],
+ [2,'pergere','pergō','etw. weiter tun, fortsetzen'],
+
+ [3,'equus','equum m.','das Pferd'],
+ [3,'ego','Pers.-Pron.','ich'],
+ [3,'mē','Pers.-Pron.','mich'],
+ [3,'tū','Pers.-Pron.','du'],
+ [3,'tē','Pers.-Pron.','dich'],
+ [3,'nōs','Pers.-Pron.','wir; uns'],
+ [3,'vōs','Pers.-Pron.','ihr; euch'],
+ [3,'canis','canem m.','der Hund'],
+ [3,'dēlectāre','dēlectō','erfreuen'],
+ [3,'bōs','bovem m.','das Rind, der Ochse'],
+ [3,'alere','alō','nähren, ernähren'],
+ [3,'paulō post','','ein wenig später'],
+ [3,'villa','villam f.','das Landhaus, das Landgut'],
+ [3,'salūtāre','salūtō','grüßen'],
+ [3,'iam','Adv.','schon, gleich, jetzt'],
+ [3,'uxor','uxōrem f.','die Ehefrau'],
+ [3,'cēna','cēnam f.','die Mahlzeit, das Essen'],
+ [3,'parāre','parō','vorbereiten, zubereiten'],
+ [3,'adiuvāre','adiuvō','unterstützen'],
+ [3,'in','Präp. + Akk.','in (… hinein)'],
+ [3,'properāre','properō','eilen, sich beeilen'],
+ [3,'instruere','instruō','anweisen, unterrichten'],
+ [3,'ante','Präp. + Akk.','vor'],
+ [3,'agere','agō','tun, handeln'],
+ [3,'ad','Präp. + Akk.','zu (… hin)'],
+ [3,'bene','Adv.','gut'],
+ [3,'caedere','caedō','töten, schlachten'],
+ [3,'servāre','servō','retten'],
+ [3,'certē','Adv.','sicher, gewiss'],
+ [3,'hortus','hortum m.','der Garten'],
+ [3,'esse','sum, es, est, sumus, estis, sunt','sein'],
+ [3,'per','Präp. + Akk.','über, durch'],
+ [3,'autem','Konj.','aber'],
+ [3,'obsecrāre','obsecrō','anflehen'],
+ [3,'igitur','Adv.','also'],
+
+ [4,'schola','scholam f.','die Schule'],
+ [4,'dūcere','dūcō','führen'],
+ [4,'vocāre','vocō','rufen'],
+ [4,'magister','magistrum m.','der Lehrer'],
+ [4,'sedēre','sedeō','sitzen'],
+ [4,'cōnsīdere','cōnsīdō','sich hinsetzen'],
+ [4,'-que','Konj. (angehängt)','und'],
+ [4,'habēre','habeō','haben, halten'],
+ [4,'-ne?','Fragesignal','zeigt an, dass es sich um eine Frage handelt',['frage','fragesignal','fragewort']],
+ [4,'tabula','tabulam f.','das Wachstäfelchen'],
+ [4,'discipulus','discipulum m.','der Schüler'],
+ [4,'discipula','discipulam f.','die Schülerin'],
+ [4,'nōnne?','Fragesignal','etwa nicht?, doch wohl?'],
+ [4,'posse','possum, potes, potest, possumus, potestis, possunt','können'],
+ [4,'discere','discō','lernen'],
+ [4,'num?','Fragesignal','denn?, etwa?'],
+ [4,'scrībere','scrībō','schreiben'],
+ [4,'atque','Konj.','und'],
+ [4,'legere','legō','lesen'],
+ [4,'tacēre','taceō','schweigen'],
+ [4,'monēre','moneō','ermahnen, mahnen'],
+ [4,'nōlī, nōlīte','+ Inf.','zeigt an, dass es sich um ein Verbot handelt',['verbot','nicht','tu nicht','tut nicht']],
+ [4,'ita','Adv.','so'],
+ [4,'posteā','Adv.','danach, später'],
+ [4,'quis?','','wer?'],
+ [4,'mōnstrāre','mōnstrō','zeigen'],
+ [4,'rīdēre','rīdeō','lachen; (+ Akk.) jdn. auslachen'],
+ [4,'domum','','nach Hause'],
+ [4,'pūnīre','pūniō','bestrafen'],
+ [4,'portāre','portō','tragen'],
+ [4,'docēre','doceō','unterrichten, lehren'],
+ [4,'ergō','Adv.','deshalb, also']
+];
+const VOC = VOC_RAW.map(v => ({id:v[0]+'|'+v[1], l:v[0], la:v[1], info:v[2], de:v[3], acc:v[4]||[]}));
+
+// Substantive: [Nom., Lektion, Deklination (o/a/k), Genus, Stamm, Merkmale]
+// Merkmale: an = Lebewesen, pl = nur Plural, er = Nominativ ohne -us
+const NOUNS = [
+ ['pater',0,'k','m','patr','an'],['māter',0,'k','f','mātr','an'],['fīlius',0,'o','m','fīli','an'],
+ ['fīlia',0,'a','f','fīli','an'],['avus',0,'o','m','av','an'],['servus',0,'o','m','serv','an'],
+ ['serva',0,'a','f','serv','an'],['catella',0,'a','f','catell','an'],['dominus',0,'o','m','domin','an'],
+ ['domina',0,'a','f','domin','an'],
+ ['familia',1,'a','f','famili',''],['clāmor',1,'k','m','clāmōr',''],
+ ['soror',2,'k','f','sorōr','an'],['puer',2,'o','m','puer','an er'],['puella',2,'a','f','puell','an'],
+ ['frāter',2,'k','m','frātr','an'],['culīna',2,'a','f','culīn',''],['līberī',2,'o','m','līber','an pl'],
+ ['vir',2,'o','m','vir','an er'],['ātrium',2,'o','n','ātri',''],['ōtium',2,'o','n','ōti',''],
+ ['parentēs',2,'k','m','parent','an pl'],['peristȳlium',2,'o','n','peristȳli',''],['officium',2,'o','n','offici',''],
+ ['labor',2,'k','m','labōr',''],
+ ['equus',3,'o','m','equ','an'],['canis',3,'k','m','can','an'],['bōs',3,'k','m','bov','an'],
+ ['villa',3,'a','f','vill',''],['uxor',3,'k','f','uxōr','an'],['cēna',3,'a','f','cēn',''],['hortus',3,'o','m','hort',''],
+ ['schola',4,'a','f','schol',''],['magister',4,'o','m','magistr','an er'],['tabula',4,'a','f','tabul',''],
+ ['discipulus',4,'o','m','discipul','an'],['discipula',4,'a','f','discipul','an']
+].map(a => ({la:a[0], l:a[1], d:a[2], g:a[3], st:a[4], an:a[5].includes('an'), pl:a[5].includes('pl'), er:a[5].includes('er')}));
+
+// Verben: [Infinitiv, Konjugation (a/e/i/k), Lektion]
+const VERBS = [
+ ['clāmāre','a',0],['venīre','i',0],['labōrāre','a',0],['lūdere','k',0],['cantāre','a',0],['gaudēre','e',0],['currere','k',0],
+ ['exspectāre','a',1],['audīre','i',1],['rogāre','a',1],['quaerere','k',1],['vidēre','e',1],['intrāre','a',1],['rīdēre','e',1],['tenēre','e',1],
+ ['amāre','a',2],['respondēre','e',2],['dēbēre','e',2],['explēre','e',2],['dīcere','k',2],['placēre','e',2],['neglegere','k',2],['pergere','k',2],
+ ['dēlectāre','a',3],['alere','k',3],['salūtāre','a',3],['parāre','a',3],['adiuvāre','a',3],['properāre','a',3],['instruere','k',3],['agere','k',3],['caedere','k',3],['servāre','a',3],['obsecrāre','a',3],
+ ['dūcere','k',4],['vocāre','a',4],['sedēre','e',4],['cōnsīdere','k',4],['habēre','e',4],['discere','k',4],['scrībere','k',4],['legere','k',4],['tacēre','e',4],['monēre','e',4],['mōnstrāre','a',4],['pūnīre','i',4],['portāre','a',4],['docēre','e',4]
+].map(a => ({inf:a[0], k:a[1], l:a[2]}));
+
+// Sätze für "Satzglieder": [Lektion, Satz]  –  [S …] Subjekt, [P …] Prädikat, [AO …] Akkusativobjekt,
+// [PN …] Prädikatsnomen, [AB …] Adverbiale Bestimmung
+const SAETZE = [
+ [0,'[S Aulus] [P lūdit].'],[0,'[S Issa] [PN catella] [P est].'],[0,'[S Dominus] [P clāmat].'],
+ [0,'[S Avus] [P cantat], [S fīlia] [P gaudet].'],[0,'Hīc [S Cornēlia] [P est]. [P Cantat].'],
+ [0,'[S Servus] [PN dominus] nōn [P est].'],[0,'[S Catella] [P currit].'],[0,'[S Domina] [P labōrat].'],
+ [1,'[S Cornēlia] [AO servum] [P audit].'],[1,'[S Familia] [AO avum] [P exspectat].'],
+ [1,'[S Catella] [AO clāmōrem] [P audit].'],[1,'[S Fīlius] [AO patrem] [P quaerit].'],
+ [1,'Subitō [S māter] [AO fīliam] nōn [P videt].'],[1,'[S Catella] [AO servam] [P videt] et [P rīdet].'],
+ [2,'[S Servī] [P labōrant].'],[2,'[S Puella] [AO puerum] [P videt].'],[2,'[S Crispīna] [PN serva] [P est].'],
+ [2,'[S Crispīna et Dēlia] [PN servae] [P sunt].'],[2,'[S Officium] nōn [P placet].'],
+ [2,'[S Servī] [AO officia] nōn [P amant].'],[2,'[S Parentēs] [AO peristȳlium] [P intrant].'],
+ [2,'[S Aulus] [AO parentēs] [P videt].'],[2,'[S Līberī] [AO ōtium] [P amant].'],[2,'[S Frāter] [AO sorōrem] [P quaerit].'],
+ [3,'[S Lūcius et Aulus] [AB in hortum] [P currunt].'],[3,'[AB Ante cēnam] [S līberī] [P lūdunt].'],
+ [3,'[S Uxor] [AO cēnam] [P parat].'],[3,'[S Servī] [AB ad villam] [P properant].'],[3,'[S Nōs] [AO equōs] [P alimus].'],
+ [3,'[S Ego] [AO tē] [P salūtō].'],[3,'[S Canis] [AB per hortum] [P currit].'],[3,'[S Vōs] [AO mē] nōn [P vidētis].'],
+ [4,'[S Magister] [AO discipulōs] [P vocat].'],[4,'[S Discipulī] [AB in scholam] [P currunt].'],
+ [4,'[S Lūcius] [AO tabulam] [P portat].'],[4,'[S Discipula] [AO tabulam] [P habet].'],
+ [4,'[S Puerī] [AB ad magistrum] [P properant].'],[4,'[S Vōs] [PN discipulī] [P estis].'],[4,'[S Magister] [AO puerōs] [AB domum] [P dūcit].']
+];
+
+const NAMEN = [['Aulus','Aule'],['Lūcius','Lūcī'],['Decius','Decī'],['Quīntus','Quīnte'],['Pūblius','Pūblī'],['Cornēlia','Cornēlia'],['Iūlia','Iūlia'],['Valeria','Valeria']];
+
+/* ================================================================
+   HILFSFUNKTIONEN
+   ================================================================ */
+const $ = id => document.getElementById(id);
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const ohneStriche = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+const lat = s => ohneStriche(String(s)).toLowerCase().replace(/[!?.,;:„“"'\-]/g,' ').replace(/\s+/g,' ').trim();
+const gleichLat = (a,b) => lat(a)===lat(b);
+
+function normDe(s){
+  return String(s).toLowerCase()
+    .replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+    .replace(/\(\+ ?akk\.?\)/g,' ').replace(/er\/sie\/es/g,' ').replace(/\betw\.?/g,' ').replace(/\bjdn\.?/g,' ').replace(/\bjdm\.?/g,' ')
+    .replace(/[!?.„“"…():]/g,' ').replace(/\s+/g,' ').trim()
+    .replace(/^((der|die|das|den|dem|ein|eine|einen) )+/,'')
+    .replace(/^sich /,'');
+}
+function deVarianten(e){
+  let s = e.de.replace(/\(hier:[^)]*\)/g,'').replace(/\(zeitlich\)/g,'');
+  // längere Erklärungen in Klammern (z. B. beim Atrium) weglassen
+  s = s.replace(/\(([^)]{12,})\)/g,'');
+  const out = new Set();
+  s.split(/[,;]/).forEach(teil => {
+    teil = teil.trim(); if(!teil) return;
+    const ohne = teil.replace(/\([^)]*\)/g,'');
+    const mit = teil.replace(/[()…]/g,'');
+    [ohne, mit].forEach(t => { const n = normDe(t); if(n) out.add(n); });
+  });
+  e.acc.forEach(a => out.add(normDe(a)));
+  return [...out];
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(Math.abs(m-n)>1) return 2;
+  const d=Array.from({length:m+1},(_,i)=>[i]); for(let j=1;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+// prüft deutsche Eingabe: 'ok', 'fast' (Tippfehler) oder 'nein'
+function pruefeDe(eingabe, e){
+  const varianten = deVarianten(e);
+  const teile = [eingabe, ...eingabe.split(/[,;\/]/)].map(normDe).filter(Boolean);
+  if(teile.some(t => varianten.includes(t))) return 'ok';
+  if(teile.some(t => t.length>=5 && varianten.some(v => lev(t,v)<=1))) return 'fast';
+  return 'nein';
+}
+
+/* ---------- Formen bilden ---------- */
+function nForms(n){
+  const s=n.st; let f;
+  if(n.d==='a') f={ns:s+'a',as:s+'am',np:s+'ae',ap:s+'ās',vok:s+'a'};
+  else if(n.d==='k') f={ns:n.la,as:s+'em',np:s+'ēs',ap:s+'ēs',vok:n.la};
+  else if(n.g==='n') f={ns:n.la,as:n.la,np:s+'a',ap:s+'a',vok:n.la};
+  else f={ns:n.la,as:s+'um',np:s+'ī',ap:s+'ōs',vok: n.er ? n.la : (s.endsWith('i') ? s.slice(0,-1)+'ī' : s+'e')};
+  if(n.pl){ f.ns=null; f.as=null; f.np=n.la; }
+  return f;
+}
+const KASUS = {ns:'Nominativ Singular',as:'Akkusativ Singular',np:'Nominativ Plural',ap:'Akkusativ Plural'};
+const DEKL = {o:'o-Deklination',a:'a-Deklination',k:'konsonantische Deklination'};
+const GENUS = {m:'Maskulinum (m.)',f:'Femininum (f.)',n:'Neutrum (n.)'};
+const KONJ = {a:'a-Konjugation',e:'e-Konjugation',i:'i-Konjugation',k:'konsonantische Konjugation'};
+const PERS = ['s1','s2','s3','p1','p2','p3'];
+const PERSNAME = {s1:'1. P. Sg.',s2:'2. P. Sg.',s3:'3. P. Sg.',p1:'1. P. Pl.',p2:'2. P. Pl.',p3:'3. P. Pl.',inf:'Infinitiv'};
+const PERSDE = {s1:'ich',s2:'du',s3:'er/sie/es',p1:'wir',p2:'ihr',p3:'sie'};
+const ENDUNG = {s1:'-ō',s2:'-s',s3:'-t',p1:'-mus',p2:'-tis',p3:'-nt'};
+const kurz = c => ({'ā':'a','ē':'e','ī':'i'})[c]||c;
+const ESSE = {inf:'esse',s1:'sum',s2:'es',s3:'est',p1:'sumus',p2:'estis',p3:'sunt',k:'esse',l:0};
+const POSSE = {inf:'posse',s1:'possum',s2:'potes',s3:'potest',p1:'possumus',p2:'potestis',p3:'possunt',k:'posse',l:4};
+const ESSE_DE = {s1:'ich bin',s2:'du bist',s3:'er/sie/es ist',p1:'wir sind',p2:'ihr seid',p3:'sie sind'};
+const POSSE_DE = {s1:'ich kann',s2:'du kannst',s3:'er/sie/es kann',p1:'wir können',p2:'ihr könnt',p3:'sie können'};
+
+function vForms(v){
+  if(v.k==='esse') return ESSE; if(v.k==='posse') return POSSE;
+  const inf=v.inf; let f={inf};
+  if(v.k==='k'){
+    const s=inf.slice(0,-3);
+    Object.assign(f,{s1:s+'ō',s2:s+'is',s3:s+'it',p1:s+'imus',p2:s+'itis',p3:s+'unt',is:s+'e',ip:s+'ite'});
+    if(inf==='dūcere') f.is='dūc'; if(inf==='dīcere') f.is='dīc';
+  } else {
+    const st=inf.slice(0,-2), b=st.slice(0,-1), kv=kurz(st.slice(-1));
+    if(v.k==='a') Object.assign(f,{s1:b+'ō',s2:st+'s',s3:b+'at',p1:st+'mus',p2:st+'tis',p3:b+'ant'});
+    if(v.k==='e') Object.assign(f,{s1:b+'eō',s2:st+'s',s3:b+'et',p1:st+'mus',p2:st+'tis',p3:b+'ent'});
+    if(v.k==='i') Object.assign(f,{s1:b+'iō',s2:st+'s',s3:b+'it',p1:st+'mus',p2:st+'tis',p3:b+'iunt'});
+    f.is=st; f.ip=st+'te'; void kv;
+  }
+  return f;
+}
+const stammVon = v => v.k==='k' ? v.inf.slice(0,-3)+'-' : v.inf.slice(0,-2)+'-';
+const vocDe = la => { const e = VOC.slice().reverse().find(x => x.la===la); return e ? e.de : ''; };
+const nounInfo = n => { const e=VOC.find(x=>x.la===n.la); return e ? `<span class="lat">${esc(n.la)}</span>, ${esc(e.info)} – ${esc(e.de)}` : esc(n.la); };
+
+/* ================================================================
+   ZUSTAND & SPEICHER
+   ================================================================ */
+const MAXLEK = Math.max(...LEK.map(l=>l.n));
+let S = {lek:MAXLEK, bis:true, tab:'vok', modus:'karte', richtung:'ld', filter:'alle', themen:null};
+let STAT = {};
+try { const g = JSON.parse(localStorage.getItem('latein-einstellungen')||'null'); if(g) Object.assign(S,g); } catch(e){}
+try { STAT = JSON.parse(localStorage.getItem('latein-statistik')||'{}') || {}; } catch(e){ STAT={}; }
+if(S.lek>MAXLEK) S.lek=MAXLEK;
+function speichern(){ try{ localStorage.setItem('latein-einstellungen',JSON.stringify(S)); localStorage.setItem('latein-statistik',JSON.stringify(STAT)); }catch(e){} }
+function merke(id, ok){ const s=STAT[id]||{r:0,w:0,z:1}; if(ok) s.r++; else s.w++; s.z = ok?1:0; STAT[id]=s; speichern(); }
+const istSchwer = id => { const s=STAT[id]; return s && s.w>0 && (s.z===0 || s.w>=s.r); };
+
+function vokAuswahl(){
+  let p = VOC.filter(v => S.bis ? v.l<=S.lek : v.l===S.lek);
+  // doppelte Einträge (z. B. rīdēre) nur einmal – der neuere zählt
+  const m = new Map(); p.forEach(v => m.set(v.la, v)); return [...m.values()];
+}
+
+/* ================================================================
+   OBERFLÄCHE: Lektion & Umfang
+   ================================================================ */
+function zeigeAuswahl(){
+  $('lekKnoepfe').innerHTML = LEK.map(l => `<button class="chip lek ${l.n===S.lek?'on':''}" onclick="setLek(${l.n})">${l.k}</button>`).join('')
+    + `<span class="hint">weitere Lektionen folgen</span>`;
+  const k = LEK[S.lek].k;
+  $('umNur').textContent = S.lek===0 ? 'Nur Salvē' : 'Nur Lektion '+k;
+  $('umBis').textContent = S.lek===0 ? 'Alles bis Salvē' : 'Alles bis Lektion '+k;
+  $('umNur').className = 'chip'+(S.bis?'':' on'); $('umBis').className = 'chip'+(S.bis?' on':'');
+  $('lekTitel').textContent = S.bis ? `${lekName(0)} bis ${lekName(S.lek)}` + (S.lek>0 ? ' (ganzer Stoff bis hier)' : '') : `${lekName(S.lek)}: ${LEK[S.lek].t}`;
+  if(S.lek===0){ $('umBis').classList.add('versteckt'); } else $('umBis').classList.remove('versteckt');
+  vokInfo(); zeigeThemen();
+}
+function setLek(n){ S.lek=n; speichern(); zeigeAuswahl(); abbrechen(); }
+function setUmfang(b){ S.bis=b; speichern(); zeigeAuswahl(); abbrechen(); }
+function abbrechen(){
+  $('vokSpiel').classList.add('versteckt'); $('vokListe').classList.add('versteckt'); $('vokStart').classList.remove('versteckt');
+  $('gramSpiel').classList.add('versteckt'); $('gramStart').classList.remove('versteckt');
+}
+function zeigeTab(t){
+  S.tab=t; speichern();
+  $('vok').classList.toggle('versteckt', t!=='vok'); $('gram').classList.toggle('versteckt', t!=='gram');
+  $('tabVok').classList.toggle('on', t==='vok'); $('tabGram').classList.toggle('on', t==='gram');
+}
+function chipGruppe(id, key, attr){
+  $(id).querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', b.dataset[attr]===S[key]);
+    b.onclick = () => { S[key]=b.dataset[attr]; speichern(); chipGruppe(id,key,attr); vokInfo(); };
+  });
+}
+function vokInfo(){
+  const p = vokAuswahl(), schwer = p.filter(v=>istSchwer(v.id)).length;
+  $('vokAnzahl').textContent = `${p.length} Vokabeln ausgewählt · ${schwer} davon schwierig`;
+}
+
+/* ================================================================
+   VOKABELTRAINER
+   ================================================================ */
+let V = null;
+function wortArt(e){
+  if(/\b[mfn]\.( Pl\.)?$/.test(e.info)) return 'Substantiv';
+  if(/re$/.test(e.la) && e.info && !/Adv|Konj|Präp/.test(e.info)) return 'Verb – Infinitiv';
+  if(/Adv/.test(e.info)) return 'Adverb'; if(/Konj/.test(e.info)) return 'Konjunktion'; if(/Präp/.test(e.info)) return 'Präposition';
+  if(/Pers/.test(e.info)) return 'Personalpronomen';
+  return '';
+}
+function vokStarten(nurDiese){
+  let p = nurDiese || vokAuswahl();
+  if(!nurDiese && S.filter==='schwer'){ p = p.filter(v=>istSchwer(v.id)); if(!p.length){ alert('Super – im Moment hast du hier keine schwierigen Wörter!'); return; } }
+  p = shuffle(p); if(!nurDiese && S.filter==='20') p = p.slice(0,20);
+  V = {q:p, i:0, r:0, w:0, gesamt:p.length, falsch:[], wdh:{}};
+  $('vokStart').classList.add('versteckt'); $('vokListe').classList.add('versteckt'); $('vokSpiel').classList.remove('versteckt');
+  zeigeKarte();
+}
+function kopf(){
+  const fertig = V.i;
+  return `<div class="fort"><span>Wort ${Math.min(V.i+1,V.q.length)} von ${V.q.length}</span><span class="punkte"><span class="r">✓ ${V.r}</span> · <span class="f">✗ ${V.w}</span></span></div>
+  <div class="balken"><div style="width:${100*fertig/V.q.length}%"></div></div>`;
+}
+function vorne(e){
+  const art = wortArt(e);
+  if(S.richtung==='ld') return `<div class="wort lat">${esc(e.la)}</div><div class="art">${art}</div>`;
+  return `<div class="wort de">${esc(e.de)}</div><div class="art">${art ? art+' – auf Latein?' : 'auf Latein?'}</div>`;
+}
+const loesung = e => `<div class="wort lat" style="font-size:1.6rem">${esc(e.la)}</div>${e.info?`<div class="info lat">${esc(e.info)}</div>`:''}<div style="font-size:1.25rem;margin-top:6px">${esc(e.de)}</div>`;
+
+function zeigeKarte(){
+  if(V.i>=V.q.length) return vokEnde();
+  const e = V.q[V.i]; V.fertig=false;
+  let h = kopf() + `<div class="karte">${vorne(e)}`;
+  if(S.modus==='karte'){
+    h += `<div id="rueck" class="rueck versteckt">${loesung(e)}</div>
+      <div class="unten" style="justify-content:center" id="kBtn"><button class="btn blau" onclick="umdrehen()">Umdrehen <kbd>Leertaste</kbd></button></div>`;
+  } else if(S.modus==='tippen'){
+    h += `<div style="margin-top:18px"><input type="text" id="eing" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${S.richtung==='ld'?'deutsche Bedeutung':'lateinisches Wort'}"></div>
+      <div class="unten" style="justify-content:center"><button class="btn" id="pBtn" onclick="pruefeTippen()">Prüfen <kbd>Enter</kbd></button></div><div id="erg"></div>`;
+  } else {
+    h += `<div class="opts" id="opts">${wahlOptionen(e).map((o,i)=>`<button class="opt ${S.richtung==='dl'?'lat':''}" data-i="${i}" data-ok="${o===e?1:0}" onclick="pruefeWahl(this)">${esc(S.richtung==='ld'?o.de:o.la)}</button>`).join('')}</div><div id="erg"></div>`;
+  }
+  h += `</div><div class="unten"><button class="btn grau" onclick="abbrechen()">Beenden</button></div>`;
+  $('vokSpiel').innerHTML = h;
+  const inp=$('eing'); if(inp){ inp.focus(); inp.onkeydown = ev => { if(ev.key==='Enter'){ ev.preventDefault(); V.fertig ? weiter() : pruefeTippen(); } }; }
+}
+function umdrehen(){
+  $('rueck').classList.remove('versteckt'); V.fertig='karte';
+  $('kBtn').innerHTML = `<button class="btn gruen" onclick="bewerte(true)">Gewusst ✓</button><button class="btn" onclick="bewerte(false)">Noch nicht ✗</button>`;
+}
+function bewerte(ok){
+  const e=V.q[V.i]; merke(e.id, ok);
+  if(ok) V.r++; else { V.w++; nochmal(e); }
+  V.i++; zeigeKarte();
+}
+function nochmal(e){ if(!V.falsch.includes(e)) V.falsch.push(e); V.wdh[e.id]=(V.wdh[e.id]||0)+1; if(V.wdh[e.id]<=2) V.q.push(e); }
+function synonymeLat(e, pool){
+  const vs = new Set(deVarianten(e));
+  return pool.filter(x => x===e || deVarianten(x).some(v=>vs.has(v)));
+}
+function pruefeTippen(){
+  if(V.fertig) return weiter();
+  const e=V.q[V.i], wert=$('eing').value.trim(); if(!wert) return;
+  let erg;
+  if(S.richtung==='ld') erg = pruefeDe(wert, e);
+  else {
+    const kand = synonymeLat(e, VOC);
+    const formen = kand.flatMap(x => [x.la, ...x.la.split(',')]);
+    erg = formen.some(f => gleichLat(f, wert)) ? 'ok' : 'nein';
+  }
+  V.fertig=true; $('eing').disabled=true;
+  const ok = erg!=='nein';
+  let txt = ok ? (erg==='fast' ? '<b>Fast richtig</b> – kleiner Tippfehler, zählt als richtig.' : '<b>Richtig!</b>') : `<b>Leider falsch.</b> Du hast geschrieben: „${esc(wert)}“`;
+  if(ok && S.richtung==='dl' && !gleichLat(wert,e.la)) txt += ` Gesucht war hier aber: <span class="lat">${esc(e.la)}</span>.`;
+  $('erg').innerHTML = `<div class="${ok?'ok':'falsch'}">${txt}<div style="margin-top:10px">${loesung(e)}</div></div>
+    <div class="unten" style="justify-content:center">${ok?'':'<button class="btn hell" onclick="dochRichtig()">Ich hatte doch recht</button>'}<button class="btn blau" onclick="weiter()">Weiter <kbd>Enter</kbd></button></div>`;
+  $('pBtn').classList.add('versteckt');
+  V.letztes = ok; merke(e.id, ok); if(ok) V.r++; else { V.w++; nochmal(e); }
+  document.querySelector('.unten .btn.blau').focus();
+}
+function dochRichtig(){
+  const e=V.q[V.i]; V.w--; V.r++; merke(e.id,true);
+  // Wiederholung wieder entfernen
+  const idx = V.q.lastIndexOf(e); if(idx>V.i) V.q.splice(idx,1);
+  V.falsch = V.falsch.filter(x=>x!==e); weiter();
+}
+function wahlOptionen(e){
+  let pool = vokAuswahl(); if(pool.length<8) pool = VOC.filter(v=>v.l<=S.lek);
+  const vs = new Set(deVarianten(e));
+  const andere = shuffle(pool.filter(x => x.la!==e.la && !deVarianten(x).some(v=>vs.has(v)))).slice(0,3);
+  return shuffle([e, ...andere]);
+}
+function pruefeWahl(btn){
+  if(V.fertig) return;
+  V.fertig=true; const e=V.q[V.i], ok = btn.dataset.ok==='1';
+  document.querySelectorAll('#opts .opt').forEach(b => { b.disabled=true; if(b.dataset.ok==='1') b.classList.add('richtig'); });
+  if(!ok) btn.classList.add('daneben');
+  merke(e.id, ok); if(ok) V.r++; else { V.w++; nochmal(e); }
+  $('erg').innerHTML = `<div class="${ok?'ok':'falsch'}">${ok?'<b>Richtig!</b>':'<b>Leider falsch.</b>'}<div style="margin-top:8px">${loesung(e)}</div></div>
+    <div class="unten" style="justify-content:center"><button class="btn blau" onclick="weiter()">Weiter <kbd>Enter</kbd></button></div>`;
+}
+function weiter(){ V.i++; zeigeKarte(); }
+function vokEnde(){
+  const prozent = V.r+V.w ? Math.round(100*V.r/(V.r+V.w)) : 0;
+  let h = `<div class="zusammen"><p class="gross">${prozent} %</p><p>${V.gesamt} Wörter geübt · <b style="color:var(--gruen)">✓ ${V.r}</b> · <b style="color:var(--fehler)">✗ ${V.w}</b></p>`;
+  h += V.falsch.length ? `<p>Diese Wörter solltest du noch einmal anschauen:</p><table class="liste" style="max-width:520px;margin:0 auto">${V.falsch.map(e=>`<tr><td class="lat">${esc(e.la)}</td><td class="lat info">${esc(e.info)}</td><td>${esc(e.de)}</td></tr>`).join('')}</table>`
+    : `<p>Alles gewusst – stark! 🎉</p>`;
+  h += `<div class="unten" style="justify-content:center">${V.falsch.length?'<button class="btn" onclick="vokStarten(V.falsch.slice())">Fehler üben</button>':''}<button class="btn blau" onclick="vokStarten()">Noch einmal</button><button class="btn grau" onclick="abbrechen()">Zurück</button></div></div>`;
+  $('vokSpiel').innerHTML = h; vokInfo();
+}
+function zeigeListe(){
+  const p = vokAuswahl(); let h = `<div class="fort"><span>Wortliste (${p.length})</span><button class="btn grau" onclick="abbrechen()">Schließen</button></div><table class="liste">`;
+  let alt=-1;
+  p.forEach(e => {
+    if(e.l!==alt){ alt=e.l; h += `<tr class="lk"><th colspan="3">${lekName(e.l)} – ${esc(LEK[e.l].t)}</th></tr>`; }
+    h += `<tr><td class="lat">${istSchwer(e.id)?'<span class="stern" title="schwierig">★ </span>':''}${esc(e.la)}</td><td class="lat info">${esc(e.info)}</td><td>${esc(e.de)}</td></tr>`;
+  });
+  h += `</table><p class="hint">★ = Wort, das dir zuletzt schwergefallen ist.</p>`;
+  $('vokListe').innerHTML = h; $('vokStart').classList.add('versteckt'); $('vokListe').classList.remove('versteckt');
+}
+
+/* ================================================================
+   GRAMMATIKTRAINER
+   ================================================================ */
+// Wortvorrat für Aufgaben
+function nomenPool(wortUebung){
+  const alle = NOUNS.filter(n=>n.l<=S.lek);
+  if(!S.bis){ const eigen = alle.filter(n=>n.l===S.lek); if(eigen.length && (wortUebung || Math.random()<.6)) return eigen; }
+  return alle;
+}
+function verbPool(wortUebung){
+  const alle = VERBS.filter(v=>v.l<=S.lek);
+  if(!S.bis){ const eigen = alle.filter(v=>v.l===S.lek); if(eigen.length && (wortUebung || Math.random()<.6)) return eigen; }
+  return alle;
+}
+const nameDe = n => vocDe(n.la);
+const opt = (t, ok) => ({t, ok:!!ok});
+
+const THEMEN = [
+ {id:'satz', l:0, wort:true, n:'Satzglieder bestimmen', g:'G1 G2 G4 G5 G16', f: aufgSatz},
+ {id:'nomsg', l:1, n:'Nominativ und Akkusativ Singular', g:'G5', f: aufgNomSg},
+ {id:'genus', l:1, wort:true, n:'Genus (Geschlecht) der Substantive', g:'G6', f: aufgGenus},
+ {id:'konjkl', l:1, wort:true, n:'Konjugationsklasse bestimmen', g:'G7', f: aufgKonjKl},
+ {id:'verb3', l:2, n:'3. Person Singular / Plural und Infinitiv', g:'G7 G8', f: aufgVerb3},
+ {id:'plural', l:2, n:'Nominativ und Akkusativ Plural, Neutrum', g:'G9 G12', f: aufgPlural},
+ {id:'kongr', l:2, n:'Kongruenz: Subjekt und Prädikat', g:'G10', f: aufgKongr},
+ {id:'vok', l:2, n:'Vokativ (Anrede)', g:'G11', f: aufgVokativ},
+ {id:'dekltab', l:2, wort:true, n:'Deklinationstabelle ausfüllen', g:'G5 G9 G12', f: aufgDeklTab},
+ {id:'pers', l:3, n:'Personalendungen bestimmen', g:'G13', f: aufgPers},
+ {id:'bilden', l:3, n:'Verbformen bilden', g:'G13', f: aufgBilden},
+ {id:'konjtab', l:3, wort:true, n:'Konjugationstabelle ausfüllen', g:'G13 G17', f: aufgKonjTab},
+ {id:'esse', l:3, n:'esse (sein)', g:'G14', f: () => aufgUnreg(ESSE, ESSE_DE)},
+ {id:'perspron', l:3, n:'Personalpronomen (ego, tū, nōs, vōs …)', g:'G15', f: aufgPersPron},
+ {id:'imp', l:4, n:'Befehl und Verbot (Imperativ, nōlī/nōlīte)', g:'G17', f: aufgImp},
+ {id:'frage', l:4, n:'Fragesätze: -ne, num, nōnne', g:'G18', f: aufgFrage},
+ {id:'posse', l:4, n:'posse (können)', g:'G19', f: () => aufgUnreg(POSSE, POSSE_DE)}
+];
+const themaVerfuegbar = t => S.bis ? t.l<=S.lek : (t.l===S.lek || (t.wort && t.l<=S.lek));
+function zeigeThemen(){
+  const da = THEMEN.filter(themaVerfuegbar);
+  if(!S.themen) S.themen = THEMEN.map(t=>t.id);
+  $('themenListe').innerHTML = da.map(t => `<label class="thema"><input type="checkbox" data-id="${t.id}" ${S.themen.includes(t.id)?'checked':''} onchange="themaKlick(this)"><span>${t.n}<span class="g">${t.g}</span><br><span class="hint">${lekName(t.l)}</span></span></label>`).join('')
+    || '<p class="hint">Für diese Auswahl gibt es noch keine Grammatik.</p>';
+}
+function themaKlick(cb){ const id=cb.dataset.id; S.themen = S.themen.filter(x=>x!==id); if(cb.checked) S.themen.push(id); speichern(); }
+function alleThemen(an){ const da = THEMEN.filter(themaVerfuegbar).map(t=>t.id); S.themen = an ? [...new Set([...S.themen,...da])] : S.themen.filter(x=>!da.includes(x)); speichern(); zeigeThemen(); }
+
+let G = null;
+function gramStarten(){
+  const aktiv = THEMEN.filter(t => themaVerfuegbar(t) && S.themen.includes(t.id));
+  if(!aktiv.length){ alert('Bitte wähle mindestens ein Thema aus.'); return; }
+  G = {themen:aktiv, r:0, w:0, nr:0, verlauf:[]};
+  $('gramStart').classList.add('versteckt'); $('gramSpiel').classList.remove('versteckt');
+  naechsteAufgabe();
+}
+function naechsteAufgabe(){
+  let a=null, t=null;
+  for(let v=0; v<40 && !a; v++){ t = rnd(G.themen); a = t.f(); if(a && G.verlauf.includes(a.key) && v<30) a=null; }
+  if(!a){ $('gramSpiel').innerHTML = '<p>Für diese Auswahl gibt es leider keine Aufgaben.</p><button class="btn grau" onclick="abbrechen()">Zurück</button>'; return; }
+  G.verlauf.push(a.key); if(G.verlauf.length>15) G.verlauf.shift();
+  G.nr++; G.a=a; G.fertig=false;
+  let h = `<div class="fort"><span>Aufgabe ${G.nr} · <span class="hint">${t.n}</span></span><span class="punkte"><span class="r">✓ ${G.r}</span> · <span class="f">✗ ${G.w}</span></span></div>
+    <div class="aufgabe">${a.q}</div>`;
+  if(a.typ==='wahl') h += `<div class="opts" id="gopts">${a.opts.map((o,i)=>`<button class="opt ${a.lat?'lat':''}" data-i="${i}" onclick="gWahl(${i})">${o.t}</button>`).join('')}</div>`;
+  if(a.typ==='mehr') h += `<p class="hint">Es kann mehr als eine Lösung richtig sein.</p><div class="opts" id="gopts">${a.opts.map((o,i)=>`<label class="check" id="c${i}"><input type="checkbox" data-i="${i}"> ${o.t}</label>`).join('')}</div>
+      <div class="unten"><button class="btn" id="gPruef" onclick="gMehr()">Prüfen</button></div>`;
+  if(a.typ==='tipp') h += `<div style="margin-top:14px"><input type="text" id="gEing" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Antwort"></div>
+      <div class="unten"><button class="btn" id="gPruef" onclick="gTipp()">Prüfen <kbd>Enter</kbd></button></div>`;
+  if(a.typ==='tab') h += `<table class="tab">${a.zeilen.map((z,i)=>`<tr><th>${z.k}</th><td>${z.geg ? `<b class="lat">${esc(z.geg)}</b>` : z.sel ? `<select id="t${i}"><option value="">– wählen –</option>${z.sel.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select>` : `<input type="text" id="t${i}" class="lat" autocomplete="off" autocapitalize="off" spellcheck="false">`}<span id="k${i}"></span></td></tr>`).join('')}</table>
+      <div class="unten"><button class="btn" id="gPruef" onclick="gTab()">Prüfen</button></div>`;
+  h += `<div id="gErg"></div><div class="unten" id="gUnten"><button class="btn grau" onclick="gEnde()">Beenden</button></div>`;
+  $('gramSpiel').innerHTML = h;
+  const inp = $('gEing') || $('t0') || document.querySelector('#gramSpiel input[type=text]');
+  if(inp && inp.tagName==='INPUT') inp.focus();
+  document.querySelectorAll('#gramSpiel input[type=text]').forEach(x => x.onkeydown = ev => {
+    if(ev.key!=='Enter') return; ev.preventDefault();
+    if(G.fertig) return naechsteAufgabe();
+    if(a.typ==='tipp') gTipp(); else gTab();
+  });
+}
+function gAuswerten(ok, extra){
+  G.fertig=true; if(ok) G.r++; else G.w++;
+  $('gErg').innerHTML = `<div class="${ok?'ok':'falsch'}"><b>${ok?rnd(['Richtig!','Super!','Genau!','Prima!']):'Leider nicht ganz.'}</b>${extra?' '+extra:''}${G.a.erkl?`<div style="margin-top:6px">${G.a.erkl}</div>`:''}</div>`;
+  const p=$('gPruef'); if(p) p.classList.add('versteckt');
+  $('gUnten').innerHTML = `<button class="btn blau" id="gWeiter" onclick="naechsteAufgabe()">Nächste Aufgabe <kbd>Enter</kbd></button><button class="btn grau" onclick="gEnde()">Beenden</button>`;
+  $('gWeiter').focus();
+}
+function gWahl(i){
+  if(G.fertig) return; const a=G.a;
+  document.querySelectorAll('#gopts .opt').forEach((b,j) => { b.disabled=true; if(a.opts[j].ok) b.classList.add('richtig'); });
+  if(!a.opts[i].ok) document.querySelector(`#gopts .opt[data-i="${i}"]`).classList.add('daneben');
+  gAuswerten(a.opts[i].ok);
+}
+function gMehr(){
+  if(G.fertig) return; const a=G.a; let ok=true;
+  a.opts.forEach((o,i) => { const c=document.querySelector(`#c${i} input`).checked; c.disabled=true;
+    if(c!==o.ok) ok=false; if(o.ok) $('c'+i).classList.add('richtig'); else if(c) $('c'+i).classList.add('daneben'); });
+  gAuswerten(ok, ok?'':'Richtig sind die grün markierten Antworten.');
+}
+function gTipp(){
+  if(G.fertig) return naechsteAufgabe();
+  const a=G.a, w=$('gEing').value.trim(); if(!w) return;
+  const ok = a.ans.some(x => gleichLat(x,w)); $('gEing').disabled=true;
+  let extra = ok ? (w!==a.ans[0] && ohneStriche(a.ans[0])!==a.ans[0] ? `Mit Längenstrichen: <b class="lat">${esc(a.ans[0])}</b>` : '') : `Richtig ist: <b class="lat">${esc(a.ans[0])}</b>`;
+  gAuswerten(ok, extra);
+}
+function gTab(){
+  if(G.fertig) return naechsteAufgabe();
+  const a=G.a; let ok=true;
+  a.zeilen.forEach((z,i) => {
+    if(z.geg) return; const el=$('t'+i), w=el.value.trim();
+    const r = z.sel ? w===z.ans[0] : z.ans.some(x=>gleichLat(x,w));
+    el.disabled=true; el.classList.add(r?'richtig':'daneben'); if(!r) ok=false;
+    if(!r || (!z.sel && w!==z.ans[0])) $('k'+i).innerHTML = `<span class="korr lat">${esc(z.ans[0])}</span>`;
+  });
+  gAuswerten(ok, ok?'':'Die richtigen Formen stehen grün daneben.');
+}
+function gEnde(){
+  const n=G.r+G.w, p = n ? Math.round(100*G.r/n) : 0;
+  $('gramSpiel').innerHTML = `<div class="zusammen"><p class="gross">${n?p+' %':'–'}</p><p>${n} Aufgaben · <b style="color:var(--gruen)">✓ ${G.r}</b> · <b style="color:var(--fehler)">✗ ${G.w}</b></p>
+    <div class="unten" style="justify-content:center"><button class="btn blau" onclick="gramStarten()">Noch eine Runde</button><button class="btn grau" onclick="abbrechen()">Zurück</button></div></div>`;
+}
+
+/* ---------- Aufgaben-Generatoren ---------- */
+function aufgSatz(){
+  const pool = SAETZE.filter(s => S.bis ? s[0]<=S.lek : s[0]===S.lek);
+  if(!pool.length) return null;
+  const [l, satz] = rnd(pool);
+  const gruppen = []; satz.replace(/\[(\w+) ([^\]]+)\]/g, (m,r,t) => { gruppen.push({r,t}); return m; });
+  const ziel = Math.floor(Math.random()*gruppen.length);
+  let k=0;
+  const html = satz.replace(/\[(\w+) ([^\]]+)\]/g, (m,r,t) => `<span class="grp ${k++===ziel?'ziel':''}">${esc(t)}</span>`);
+  const max = S.lek;
+  const rollen = [['S','Subjekt'],['P','Prädikat'],['PN','Prädikatsnomen']];
+  if(max>=1) rollen.splice(2,0,['AO','Akkusativobjekt']); if(max>=3) rollen.push(['AB','Adverbiale Bestimmung']);
+  const r = gruppen[ziel].r;
+  const ERKL = {S:'Das Subjekt fragt man mit „Wer?“ oder „Was?“. Es steht im Nominativ.',P:'Das Prädikat fragt man mit „Was tut jemand?“ oder „Was geschieht?“.',
+    AO:'Das Akkusativobjekt fragt man mit „Wen?“ oder „Was?“. Es steht im Akkusativ.',PN:'Bei esse (est, sunt …) gehört ein Substantiv zum Prädikat dazu: das Prädikatsnomen.',
+    AB:'Die adverbiale Bestimmung gibt die Umstände an, z. B. „Wohin?“ oder „Wann?“ (hier: Präposition + Akkusativ).'};
+  let erkl = ERKL[r]; if(gruppen[ziel].t==='Cantat') erkl += ' Hier steckt das Subjekt (sie) mit im Prädikat: „verstecktes“ Subjekt (G4).';
+  return {key:satz+ziel, typ:'wahl', q:`Welches Satzglied ist markiert?<div class="satz lat">${html}</div>`,
+    opts: rollen.map(([c,n]) => opt(n, c===r)), erkl};
+}
+function aufgGenus(){
+  const n = rnd(nomenPool(true));
+  return {key:'g'+n.la, typ:'wahl', q:`Welches Genus hat <b class="lat">${esc(n.la)}</b> (${esc(nameDe(n))})?`,
+    opts: ['m','f','n'].map(g => opt(GENUS[g], g===n.g)), erkl: nounInfo(n)};
+}
+function aufgNomSg(){
+  const pool = nomenPool().filter(n=>!n.pl && n.g!=='n'); if(!pool.length) return null;
+  const n = rnd(pool), f = nForms(n);
+  if(Math.random()<.5){
+    const k = rnd(['ns','as']);
+    return {key:'ns'+n.la+k, typ:'wahl', lat:false, q:`Bestimme den Kasus: <b class="lat">${esc(f[k])}</b>`,
+      opts:[opt('Nominativ Singular',k==='ns'), opt('Akkusativ Singular',k==='as')], erkl: `${nounInfo(n)}<br>Akkusativ Singular endet auf -um / -am / -em.`};
+  }
+  return {key:'nb'+n.la, typ:'tipp', q:`Bilde den <b>Akkusativ Singular</b> von <b class="lat">${esc(n.la)}</b> (${esc(nameDe(n))}).`, ans:[f.as], erkl: nounInfo(n)};
+}
+function aufgPlural(){
+  const n = rnd(nomenPool()), f = nForms(n), slots = n.pl ? ['np','ap'] : ['ns','as','np','ap'];
+  const v = Math.random();
+  if(v<.45){
+    const k = rnd(slots), form = f[k];
+    const richtig = slots.filter(s => f[s]===form);
+    return {key:'pb'+n.la+k, typ:'mehr', q:`Bestimme Kasus und Numerus von <b class="lat">${esc(form)}</b>.`,
+      opts: slots.map(s => opt(KASUS[s], richtig.includes(s))),
+      erkl: `${nounInfo(n)} · ${DEKL[n.d]}${n.g==='n'?'<br>Neutrumregel: Nominativ und Akkusativ sind gleich, im Plural enden sie auf -a.':''}${n.d==='k'?'<br>In der konsonantischen Deklination enden Nominativ und Akkusativ Plural beide auf -ēs.':''}`};
+  }
+  if(v<.75){
+    const k = rnd(slots.filter(s=>s!=='ns'&&s!=='np') .concat(n.pl?[]:['np']));
+    const basis = n.pl ? f.np : f.ns;
+    return {key:'pf'+n.la+k, typ:'tipp', q:`Bilde den <b>${KASUS[k]}</b> von <b class="lat">${esc(basis)}</b> (${esc(nameDe(n))}).`, ans:[f[k]], erkl: nounInfo(n)};
+  }
+  return {key:'pd'+n.la, typ:'wahl', q:`Zu welcher Deklination gehört <b class="lat">${esc(n.pl?f.np:f.ns+', '+f.as)}</b>?`,
+    opts:['o','a','k'].map(d => opt(DEKL[d], d===n.d)), erkl: nounInfo(n)};
+}
+function aufgDeklTab(){
+  const n = rnd(nomenPool(true)), f = nForms(n);
+  const z = n.pl ? [{k:'Nominativ Plural', geg:f.np},{k:'Akkusativ Plural', ans:[f.ap]}]
+    : [{k:'Nominativ Singular', geg:f.ns},{k:'Akkusativ Singular', ans:[f.as]},{k:'Nominativ Plural', ans:[f.np]},{k:'Akkusativ Plural', ans:[f.ap]}];
+  z.push({k:'Genus', sel:Object.values(GENUS), ans:[GENUS[n.g]]},{k:'Deklination', sel:Object.values(DEKL), ans:[DEKL[n.d]]});
+  return {key:'dt'+n.la, typ:'tab', q:`Fülle die Tabelle für <b class="lat">${esc(n.la)}</b> (${esc(nameDe(n))}) aus.`, zeilen:z, erkl: nounInfo(n)};
+}
+function aufgKonjKl(){
+  const v = rnd(verbPool(true)), f = vForms(v);
+  const form = (S.lek>=2 && Math.random()<.35) ? f.p3 : v.inf;
+  return {key:'kk'+v.inf+form, typ:'wahl', q:`Zu welcher Konjugationsklasse gehört <b class="lat">${esc(form)}</b>${form!==v.inf?` (Infinitiv: <span class="lat">${esc(v.inf)}</span>)`:''}?`,
+    opts:['a','e','i','k'].map(k => opt(KONJ[k], k===v.k)),
+    erkl:`<span class="lat">${esc(v.inf)}</span> (${esc(vocDe(v.inf))}): Stamm <b class="lat">${esc(stammVon(v))}</b> → ${KONJ[v.k]}.${v.k==='k'?' Bei der konsonantischen Konjugation endet der Stamm auf einen Konsonanten; der Infinitiv hat ein kurzes -e- (-ere).':''}`};
+}
+function aufgVerb3(){
+  const v = rnd(verbPool()), f = vForms(v);
+  if(Math.random()<.6){
+    const k = rnd(['s3','p3','inf']);
+    return {key:'v3'+v.inf+k, typ:'wahl', q:`Bestimme die Form: <b class="lat">${esc(f[k])}</b>`,
+      opts:[opt('3. P. Sg. (er/sie/es)',k==='s3'),opt('3. P. Pl. (sie)',k==='p3'),opt('Infinitiv',k==='inf')],
+      erkl:`<span class="lat">${esc(v.inf)}</span> – ${esc(vocDe(v.inf))}. 3. P. Sg. endet auf -t, 3. P. Pl. auf -nt, der Infinitiv auf -re.`};
+  }
+  const k = rnd(['s3','p3']);
+  return {key:'v3b'+v.inf+k, typ:'tipp', q:`Bilde die <b>${k==='s3'?'3. Person Singular':'3. Person Plural'}</b> von <b class="lat">${esc(v.inf)}</b> (${esc(vocDe(v.inf))}).`, ans:[f[k]],
+    erkl:`${KONJ[v.k]}${v.k==='k'||v.k==='i'?' – Achtung Bindevokal: '+(k==='p3'?'-u-nt':'-i-t'):''}`};
+}
+function aufgKongr(){
+  const v = rnd(verbPool().filter(x=>!['dēbēre','placēre'].includes(x.inf))), f = vForms(v);
+  const tiere = NOUNS.filter(n=>n.an && n.l<=S.lek);
+  let subj, plural, r=Math.random();
+  if(r<.3){ const [a,b] = shuffle(NAMEN).slice(0,2); subj = `${a[0]} et ${b[0]}`; plural=true; }
+  else if(r<.45){ subj = rnd(NAMEN)[0]; plural=false; }
+  else { const n=rnd(tiere), fo=nForms(n); plural = n.pl || Math.random()<.5; subj = plural ? fo.np : fo.ns; subj = subj[0].toUpperCase()+subj.slice(1); }
+  return {key:'ko'+subj+v.inf, typ:'wahl', lat:true, q:`Welche Form passt? <span class="hint">(${esc(v.inf)} – ${esc(vocDe(v.inf))})</span><div class="satz lat">${esc(subj)} <span class="grp ziel">&nbsp;?&nbsp;</span>.</div>`,
+    opts: shuffle([opt(f.s3,!plural), opt(f.p3,plural), opt(f.inf,false)]).map(o=>({t:`<span class="lat">${esc(o.t)}</span>`,ok:o.ok})),
+    erkl:`Das Subjekt steht im ${plural?'Plural':'Singular'}, also steht auch das Prädikat im ${plural?'Plural (-nt)':'Singular (-t)'}: <b class="lat">${esc(plural?f.p3:f.s3)}</b>.`};
+}
+function aufgVokativ(){
+  let wahl;
+  const nomen = NOUNS.filter(n=>n.l<=S.lek && n.an && !n.pl);
+  if(Math.random()<.45) wahl = rnd(NAMEN); else { const n=rnd(nomen); wahl=[n.la, nForms(n).vok]; }
+  return {key:'vk'+wahl[0], typ:'tipp', q:`Wie lautet der <b>Vokativ</b> (die Anrede) von <b class="lat">${esc(wahl[0])}</b>?`, ans:[wahl[1]],
+    erkl:'Der Vokativ ist meistens gleich dem Nominativ. Nur in der o-Deklination gilt im Singular: -us → -e (Aule!), -ius → -ī (Decī!).'};
+}
+function personenErlaubt(){ return S.lek>=3 ? PERS : S.lek>=2 ? ['s3','p3'] : ['s3']; }
+function aufgPers(){
+  const pool = verbPool().map(v=>v); if(S.lek>=3) pool.push(ESSE); if(S.lek>=4) pool.push(POSSE);
+  const v = rnd(pool), f = vForms(v), k = rnd(PERS.concat(['inf']));
+  const form = f[k];
+  return {key:'pe'+v.inf+k, typ:'wahl', q:`Bestimme die Form: <b class="lat" style="font-size:1.4rem">${esc(form)}</b>`,
+    opts:[...PERS,'inf'].map(p => opt(PERSNAME[p], f[p]===form)),
+    erkl: k==='inf' ? `Das ist der Infinitiv von <span class="lat">${esc(v.inf)}</span> (Endung -re).` :
+      `<span class="lat">${esc(v.inf)}</span> (${esc(vocDe(v.inf))}): <b class="lat">${esc(form)}</b> = ${PERSNAME[k]} (${PERSDE[k]})${v.k.length===1?` – Personalendung ${ENDUNG[k]}`:''}.`};
+}
+function aufgBilden(){
+  const v = rnd(verbPool()), f = vForms(v), k = rnd(PERS);
+  return {key:'bi'+v.inf+k, typ:'tipp', q:`Bilde die <b>${PERSNAME[k]}</b> (${PERSDE[k]}) von <b class="lat">${esc(v.inf)}</b> (${esc(vocDe(v.inf))}).`, ans:[f[k]],
+    erkl:`${KONJ[v.k]} · Stamm <span class="lat">${esc(stammVon(v))}</span> · Personalendungen -ō, -s, -t, -mus, -tis, -nt${v.k==='a'&&k==='s1'?' (in der 1. P. Sg. „verschluckt“ das -ō das -a- des Stammes)':''}.`};
+}
+function aufgKonjTab(){
+  const v = rnd(verbPool(true)), f = vForms(v);
+  const z = [{k:'Infinitiv', geg:v.inf}, ...PERS.map(p => ({k:`${PERSNAME[p]} <span class="hint">(${PERSDE[p]})</span>`, ans:[f[p]]}))];
+  if(S.lek>=4) z.push({k:'Befehl Sg.', ans:[f.is]},{k:'Befehl Pl.', ans:[f.ip]});
+  z.push({k:'Konjugation', sel:Object.values(KONJ), ans:[KONJ[v.k]]});
+  return {key:'kt'+v.inf, typ:'tab', q:`Konjugiere <b class="lat">${esc(v.inf)}</b> (${esc(vocDe(v.inf))}).`, zeilen:z};
+}
+function aufgUnreg(T, DE){
+  const k = rnd(PERS), r = Math.random();
+  if(r<.4) return {key:T.inf+'w'+k, typ:'wahl', lat:true, q:`Wie heißt „${DE[k]}“ auf Latein?`, opts: shuffle(PERS).slice(0,0).concat(shuffle(PERS.filter(p=>p!==k)).slice(0,3).concat([k])).sort(()=>Math.random()-.5).map(p=>opt(`<span class="lat">${T[p]}</span>`,p===k)), erkl:`<span class="lat">${T.inf}</span>: ${PERS.map(p=>T[p]).join(', ')}`};
+  if(r<.7) return {key:T.inf+'t'+k, typ:'tipp', q:`Übersetze ins Lateinische: „${DE[k]}“`, ans:[T[k]], erkl:`<span class="lat">${T.inf}</span>: ${PERS.map(p=>T[p]).join(', ')}`};
+  return {key:T.inf+'b'+k, typ:'wahl', q:`Bestimme die Form: <b class="lat" style="font-size:1.4rem">${T[k]}</b>`, opts: PERS.map(p=>opt(PERSNAME[p],p===k)), erkl:`<span class="lat">${T[k]}</span> = ${DE[k]}`};
+}
+function aufgPersPron(){
+  const P = [['ego','ich'],['mē','mich'],['tū','du'],['tē','dich'],['nōs','wir'],['nōs','uns'],['vōs','ihr'],['vōs','euch']];
+  const LUECKE = [
+    ['Aulus et Cornēlia: „Lūcī, ___ nōn vidēmus.“','dich','tē'],
+    ['Lūcius: „Sed ___ videō.“','euch','vōs'],
+    ['„___ catellās amō. Quid tū amās?“','Ich (betont)','ego'],
+    ['„Cūr ___ nōn audīs?“','mich','mē'],
+    ['„___ in hortum currimus, vōs labōrātis.“','Wir (betont)','nōs'],
+    ['„Magister ___ vocat, Lūcī!“','dich','tē'],
+    ['„Parentēs ___ exspectant.“','uns','nōs'],
+    ['„Ego catellās amō. Quid ___ amās?“','du (betont)','tū'],
+    ['„___ labōrātis, nōs lūdimus.“','Ihr (betont)','vōs'],
+    ['„Avus ___ salūtat, puerī!“','euch','vōs'],
+    ['„Māter ___ quaerit.“','mich','mē']];
+  const ALLE = ['ego','mē','tū','tē','nōs','vōs'];
+  const r = Math.random();
+  if(r<.45){ const [s,hinw,ans] = rnd(LUECKE);
+    return {key:'pp'+s, typ:'wahl', lat:true, q:`Setze das passende Personalpronomen ein (${hinw}):<div class="satz lat">${esc(s).replace('___','<span class="grp ziel">&nbsp;?&nbsp;</span>')}</div>`,
+      opts: ALLE.map(x=>opt(`<span class="lat">${x}</span>`, x===ans)), erkl:'Ein Personalpronomen im Nominativ (ego, tū, nōs, vōs) steht nur, wenn die Person besonders betont wird.'}; }
+  const [la,de] = rnd(P);
+  if(r<.75) return {key:'pd'+de, typ:'wahl', lat:true, q:`Wie heißt „<b>${de}</b>“ auf Latein?`, opts: ALLE.map(x=>opt(`<span class="lat">${x}</span>`, x===la)), erkl:'ego – ich, mē – mich · tū – du, tē – dich · nōs – wir/uns · vōs – ihr/euch'};
+  const des = ['ich','mich','du','dich','wir / uns','ihr / euch'];
+  const richtig = {ego:'ich',mē:'mich',tū:'du',tē:'dich',nōs:'wir / uns',vōs:'ihr / euch'}[la];
+  return {key:'pl'+la, typ:'wahl', q:`Was bedeutet <b class="lat">${la}</b>?`, opts: des.map(d=>opt(d, d===richtig)), erkl:'ego – ich, mē – mich · tū – du, tē – dich · nōs – wir/uns · vōs – ihr/euch'};
+}
+function aufgImp(){
+  const pool = verbPool().filter(v=>!['dēbēre','placēre'].includes(v.inf));
+  const v = rnd(pool), f = vForms(v), de = vocDe(v.inf), r = Math.random();
+  if(r<.55){
+    const art = rnd(['is','ip','vs','vp']);
+    const AUF = {is:'Befiehl <b>einer</b> Person', ip:'Befiehl <b>mehreren</b> Personen', vs:'Verbiete <b>einer</b> Person', vp:'Verbiete <b>mehreren</b> Personen'};
+    const ans = {is:f.is, ip:f.ip, vs:'nōlī '+v.inf, vp:'nōlīte '+v.inf}[art];
+    return {key:'im'+v.inf+art, typ:'tipp', q:`${AUF[art]}: <b class="lat">${esc(v.inf)}</b> (${esc(de)})`, ans:[ans],
+      erkl:'Befehl: Singular = Stamm (+ e), Plural = Stamm + (i)te · Verbot: nōlī / nōlīte + Infinitiv' + (['dūcere','dīcere'].includes(v.inf)&&art==='is'?' · Ausnahme: dīc! dūc!':'')};
+  }
+  // Erkennen (wie „Teste dich“ Nr. 6)
+  const kandidaten = [
+    {t:f.is, a:'Befehl (Singular)'},{t:f.ip, a:'Befehl (Plural)'},{t:'nōlī '+v.inf, a:'Verbot (Singular)'},{t:'nōlīte '+v.inf, a:'Verbot (Plural)'},
+    {t:f.inf, a:'kein Befehl / Verbot'},{t:f.s3, a:'kein Befehl / Verbot'},{t:f.p2, a:'kein Befehl / Verbot'},
+    {t:rnd(['hodiē','ita','posteā','ubi','itaque','tē','līberī','virī','iterum','semper'].filter(w=>VOC.some(x=>lat(x.la)===lat(w)&&x.l<=S.lek))), a:'kein Befehl / Verbot'}];
+  const k = rnd(kandidaten);
+  if(!k.t) return null;
+  return {key:'ie'+k.t, typ:'wahl', q:`Ist <b class="lat" style="font-size:1.3rem">${esc(k.t)}</b> ein Befehl oder ein Verbot?`,
+    opts:['Befehl (Singular)','Befehl (Plural)','Verbot (Singular)','Verbot (Plural)','kein Befehl / Verbot'].map(o=>opt(o,o===k.a)),
+    erkl: k.t===f.p2 ? `Vorsicht: <span class="lat">${esc(f.p2)}</span> heißt „ihr ${esc(de)}“ – der Befehl wäre <span class="lat">${esc(f.ip)}!</span>` : k.t===f.inf ? `Das ist der Infinitiv. Mit nōlī davor wäre es ein Verbot.` : ''};
+}
+function aufgFrage(){
+  const F = [
+    ['Audītisne mē?','Hört ihr mich?','o'],['Nōnne mē audīs?','Hörst du mich etwa nicht?','j'],['Num labor placet?','Macht die Arbeit etwa Spaß?','n'],
+    ['Vidēsne catellam?','Siehst du das Hündchen?','o'],['Num servī lūdunt?','Spielen die Sklaven etwa?','n'],['Nōnne magister bene docet?','Unterrichtet der Lehrer etwa nicht gut?','j'],
+    ['Potesne scrībere?','Kannst du schreiben?','o'],['Num discipulī tacent?','Schweigen die Schüler etwa?','n'],['Nōnne equōs amās?','Magst du Pferde etwa nicht?','j'],
+    ['Habētisne tabulās?','Habt ihr eure Wachstäfelchen?','o'],['Num iam bene scrībere potes?','Kannst du denn schon gut schreiben?','n'],['Nōnne parentēs vōs exspectant?','Erwarten euch die Eltern etwa nicht?','j'],
+    ['Cūr nōn venīs?','Warum kommst du nicht?','w'],['Quid agis?','Was machst du?','w']];
+  const [la,de,t] = rnd(F);
+  const A = {o:'Ja oder Nein (offene Satzfrage)', j:'Ja / Doch', n:'Nein', w:'eine Auskunft (Wortfrage mit Fragewort)'};
+  const sig = {o:'-ne ist ein neutrales Fragesignal: die Antwort ist offen.', j:'nōnne erwartet die Antwort „Ja / Doch“.', n:'num erwartet die Antwort „Nein“.', w:'Hier steht ein Fragewort (cūr?, quid?, quis?, ubi?). Das ist eine Wortfrage.'}[t];
+  return {key:'fr'+la, typ:'wahl', q:`Welche Antwort erwartet der Fragende?<div class="satz lat">${esc(la)}</div>`,
+    opts: Object.keys(A).map(x=>opt(A[x], x===t)), erkl:`${sig}<br><i>${esc(de)}</i>`};
+}
+
+/* ================================================================
+   START
+   ================================================================ */
+if(typeof document!=='undefined' && document.body){
+  chipGruppe('vokModus','modus','m'); chipGruppe('vokRichtung','richtung','r'); chipGruppe('vokFilter','filter','f');
+  zeigeAuswahl(); zeigeTab(S.tab);
+  document.addEventListener('keydown', ev => {
+    if(ev.target.tagName==='INPUT' || ev.target.tagName==='SELECT') return;
+    if(S.tab==='vok' && V && !$('vokSpiel').classList.contains('versteckt')){
+      if(ev.key===' ' && $('rueck') && !V.fertig){ ev.preventDefault(); umdrehen(); }
+      else if(ev.key==='Enter' && V.fertig && V.fertig!=='karte'){ ev.preventDefault(); weiter(); }
+    }
+    if(S.tab==='gram' && G && G.fertig && ev.key==='Enter' && !$('gramSpiel').classList.contains('versteckt')){ ev.preventDefault(); naechsteAufgabe(); }
+  });
+}
+</script>
+</body>
+</html>
