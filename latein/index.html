@@ -84,6 +84,17 @@ select.daneben{border-color:var(--fehler);background:var(--fehler2)}
 .punkte{font-weight:700}
 .punkte .r{color:var(--gruen)}.punkte .f{color:var(--fehler)}
 .versteckt{display:none!important}
+.hinweis{background:var(--gelb);border:2px solid #e0b100;border-radius:12px;padding:12px;margin-top:14px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.kpi div{background:var(--sand);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:1.6rem;color:var(--blau)}
+.kpi span{font-size:.85rem;color:var(--grau)}
+.ub{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin:6px 0;font-size:.95rem}
+.ub .tr{height:10px;background:var(--linie);border-radius:5px;overflow:hidden}
+.ub .tr i{display:block;height:100%;background:var(--gruen)}
+.ub .v{text-align:right;color:var(--grau)}
+a.btn{text-decoration:none;display:inline-block}
+.btn.wa{background:#1f9d55}
 .zusammen{text-align:center}
 .zusammen .gross{font-size:2.2rem;font-weight:800;color:var(--blau)}
 kbd{background:#eee;border-radius:4px;padding:0 5px;font-size:.85rem}
@@ -155,6 +166,11 @@ kbd{background:#eee;border-radius:4px;padding:0 5px;font-size:.85rem}
       <p class="hint" style="margin-top:12px">Tipp: Die Längenstriche (ā, ē, ī, ō, ū) musst du beim Eintippen nicht schreiben.</p>
     </div>
     <div class="box versteckt" id="gramSpiel"></div>
+  </section>
+
+  <section class="box" id="fortschritt">
+    <p class="label">Dein Fortschritt</p>
+    <div id="stats"></div>
   </section>
 </main>
 
@@ -474,7 +490,59 @@ let STAT = {};
 try { const g = JSON.parse(localStorage.getItem('latein-einstellungen')||'null'); if(g) Object.assign(S,g); } catch(e){}
 try { STAT = JSON.parse(localStorage.getItem('latein-statistik')||'{}') || {}; } catch(e){ STAT={}; }
 if(S.lek>MAXLEK) S.lek=MAXLEK;
-function speichern(){ try{ localStorage.setItem('latein-einstellungen',JSON.stringify(S)); localStorage.setItem('latein-statistik',JSON.stringify(STAT)); }catch(e){} }
+let LOG = [];   // Übungsrunden: {d (Datum), s (Sekunden), n (Aufgaben), r (richtig), t ('V'/'G'), th (Grammatik je Thema)}
+try { LOG = JSON.parse(localStorage.getItem('latein-log')||'[]') || []; } catch(e){ LOG=[]; }
+function speichern(){ try{ localStorage.setItem('latein-einstellungen',JSON.stringify(S)); localStorage.setItem('latein-statistik',JSON.stringify(STAT)); localStorage.setItem('latein-log',JSON.stringify(LOG)); }catch(e){} }
+
+/* ---------- Übungszeit & Bericht ---------- */
+const heute = () => { const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
+const datumDe = d => d.split('-').reverse().join('.');
+const minuten = s => Math.round(s/60);
+let SESS = null;
+function sessStart(t){ saveSess(); SESS = {d:heute(), s:0, n:0, r:0, t, th:{}, last:Date.now()}; }
+function sessTick(ok, thema){
+  if(!SESS) return; const now=Date.now();
+  SESS.s += Math.min((now-SESS.last)/1000, 60); SESS.last=now; SESS.n++; if(ok) SESS.r++;
+  if(thema){ const x = SESS.th[thema] || [0,0]; x[1]++; if(ok) x[0]++; SESS.th[thema]=x; }
+}
+function saveSess(){
+  if(SESS && SESS.n){ LOG.push({d:SESS.d, s:Math.round(SESS.s), n:SESS.n, r:SESS.r, t:SESS.t, th:SESS.th}); if(LOG.length>400) LOG=LOG.slice(-400); speichern(); }
+  SESS=null;
+}
+function zeigeStats(){
+  if(typeof document==='undefined') return;
+  const alle = (() => { const m=new Map(); VOC.forEach(v=>m.set(v.la,v)); return [...m.values()]; })();
+  const kann = e => STAT[e.id] && STAT[e.id].z===1;
+  const kn = alle.filter(kann).length;
+  const t0 = heute(), wk = new Date(); wk.setDate(wk.getDate()-6);
+  const wkS = wk.getFullYear()+'-'+String(wk.getMonth()+1).padStart(2,'0')+'-'+String(wk.getDate()).padStart(2,'0');
+  const summe = f => LOG.filter(f).reduce((a,x)=>a+x.s,0);
+  const tHeute = summe(x=>x.d===t0), tWoche = summe(x=>x.d>=wkS);
+  const tage = new Set(LOG.filter(x=>x.d>=wkS).map(x=>x.d)).size;
+  const zeilen = LEK.map(l => { const ws = alle.filter(e=>e.l===l.n); return {name:lekName(l.n), k:ws.filter(kann).length, n:ws.length}; });
+  const gram = {}; LOG.filter(x=>x.d>=wkS && x.t==='G').forEach(x => Object.entries(x.th||{}).forEach(([id,[r,n]]) => { const g=gram[id]||[0,0]; g[0]+=r; g[1]+=n; gram[id]=g; }));
+  const gN = Object.values(gram).reduce((a,x)=>a+x[1],0), gR = Object.values(gram).reduce((a,x)=>a+x[0],0);
+  $('stats').innerHTML = `<div class="kpi"><div><b>${minuten(tHeute)}</b><span>Min. heute</span></div><div><b>${minuten(tWoche)}</b><span>Min. in 7 Tagen (${tage} Tage)</span></div><div><b>${kn}</b><span>von ${alle.length} Vokabeln gekonnt</span></div></div>`
+    + zeilen.map(z => `<div class="ub"><span>${esc(z.name)}</span><span class="tr"><i style="width:${z.n?Math.round(z.k/z.n*100):0}%"></i></span><span class="v">${z.k} / ${z.n}</span></div>`).join('')
+    + `<p class="hint">Grammatik in den letzten 7 Tagen: ${gN ? `${gN} Aufgaben, ${Math.round(100*gR/gN)} % richtig` : 'noch keine Aufgaben'}.<br>„Gekonnt“ heißt: beim letzten Abfragen richtig. Gezählt wird nur aktive Übungszeit.</p>
+    <div class="unten"><a class="btn wa" id="wa" target="_blank" rel="noopener">Bericht per WhatsApp schicken</a><button class="btn grau" id="cp">Bericht kopieren</button></div>`;
+  const letzte = LOG.slice(-5).reverse().map(x => `• ${datumDe(x.d)}: ${x.t==='G'?'Grammatik':'Vokabeln'} – ${x.r} von ${x.n} richtig, ${Math.max(1,minuten(x.s))} Min.`).join('\n');
+  const gText = Object.entries(gram).map(([id,[r,n]]) => { const t=THEMEN.find(t=>t.id===id); return `• ${t?t.n:id}: ${r} / ${n}`; }).join('\n');
+  const bericht = `Latein-Trainer – Bericht vom ${datumDe(t0)}\n`
+    + `Heute geübt: ${minuten(tHeute)} Min.\nLetzte 7 Tage: ${minuten(tWoche)} Min. an ${tage} Tagen\nVokabeln gekonnt: ${kn} von ${alle.length}\n\n`
+    + zeilen.map(z => `${z.name}: ${z.k} / ${z.n}`).join('\n')
+    + `\n\nGrammatik (letzte 7 Tage): ${gN ? `${gN} Aufgaben, ${Math.round(100*gR/gN)} % richtig${gText?'\n'+gText:''}` : 'noch nicht geübt'}`
+    + (letzte ? `\n\nLetzte Runden:\n${letzte}` : '');
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(bericht);
+  $('cp').onclick = async () => { try { await navigator.clipboard.writeText(bericht); $('cp').textContent='Kopiert ✓'; } catch(e){ $('cp').textContent='Kopieren nicht möglich'; } };
+}
+// Hinweis für den zweiten Versuch: Anfangsbuchstabe und Länge
+function hinweisText(loes){
+  const w = ohneStriche(String(loes)).replace(/[!?]/g,'').trim();
+  const woerter = w.split(/\s+/).filter(Boolean);
+  if(woerter.length>1) return `Die Lösung beginnt mit „${w[0]}“ und besteht aus ${woerter.length} Wörtern.`;
+  return `Das Wort beginnt mit „${w[0]}“ und hat ${w.replace(/[^\p{L}]/gu,'').length} Buchstaben.`;
+}
 function merke(id, ok){ const s=STAT[id]||{r:0,w:0,z:1}; if(ok) s.r++; else s.w++; s.z = ok?1:0; STAT[id]=s; speichern(); }
 const istSchwer = id => { const s=STAT[id]; return s && s.w>0 && (s.z===0 || s.w>=s.r); };
 
@@ -503,6 +571,8 @@ function setUmfang(b){ S.bis=b; speichern(); zeigeAuswahl(); abbrechen(); }
 function abbrechen(){
   $('vokSpiel').classList.add('versteckt'); $('vokListe').classList.add('versteckt'); $('vokStart').classList.remove('versteckt');
   $('gramSpiel').classList.add('versteckt'); $('gramStart').classList.remove('versteckt');
+  $('fortschritt').classList.remove('versteckt');
+  saveSess(); zeigeStats();
 }
 function zeigeTab(t){
   S.tab=t; speichern();
@@ -536,6 +606,7 @@ function vokStarten(nurDiese){
   if(!nurDiese && S.filter==='schwer'){ p = p.filter(v=>istSchwer(v.id)); if(!p.length){ alert('Super – im Moment hast du hier keine schwierigen Wörter!'); return; } }
   p = shuffle(p); if(!nurDiese && S.filter==='20') p = p.slice(0,20);
   V = {q:p, i:0, r:0, w:0, gesamt:p.length, falsch:[], wdh:{}};
+  sessStart('V'); $('fortschritt').classList.add('versteckt');
   $('vokStart').classList.add('versteckt'); $('vokListe').classList.add('versteckt'); $('vokSpiel').classList.remove('versteckt');
   zeigeKarte();
 }
@@ -553,7 +624,7 @@ const loesung = e => `<div class="wort lat" style="font-size:1.6rem">${esc(e.la)
 
 function zeigeKarte(){
   if(V.i>=V.q.length) return vokEnde();
-  const e = V.q[V.i]; V.fertig=false;
+  const e = V.q[V.i]; V.fertig=false; V.versuch=0;
   let h = kopf() + `<div class="karte">${vorne(e)}`;
   if(S.modus==='karte'){
     h += `<div id="rueck" class="rueck versteckt">${loesung(e)}</div>
@@ -573,7 +644,7 @@ function umdrehen(){
   $('kBtn').innerHTML = `<button class="btn gruen" onclick="bewerte(true)">Gewusst ✓</button><button class="btn" onclick="bewerte(false)">Noch nicht ✗</button>`;
 }
 function bewerte(ok){
-  const e=V.q[V.i]; merke(e.id, ok);
+  const e=V.q[V.i]; merke(e.id, ok); sessTick(ok);
   if(ok) V.r++; else { V.w++; nochmal(e); }
   V.i++; zeigeKarte();
 }
@@ -590,20 +661,30 @@ function pruefeTippen(){
   else {
     const kand = synonymeLat(e, VOC);
     const formen = kand.flatMap(x => [x.la, ...x.la.split(',')]);
-    erg = formen.some(f => gleichLat(f, wert)) ? 'ok' : 'nein';
+    erg = formen.some(f => gleichLat(f, wert)) ? 'ok' : formen.some(f => lat(f).length>=4 && lev(lat(f), lat(wert))<=1) ? 'nah' : 'nein';
   }
+  let ok = erg==='ok' || erg==='fast';
+  // Erster Fehlversuch: Hinweis statt Lösung, noch einmal probieren
+  if(!ok && V.versuch===0){
+    V.versuch=1;
+    const loes = S.richtung==='ld' ? deVarianten(e)[0] : e.la.split(',')[0];
+    const msg = erg==='nah' ? '<b>Ganz nah dran!</b> Schau dir die Schreibweise noch einmal genau an.' : `<b>Noch nicht richtig</b> – versuch es noch einmal.<br>Tipp: ${esc(hinweisText(loes))}`;
+    $('erg').innerHTML = `<div class="hinweis">${msg}</div>`;
+    const inp=$('eing'); inp.focus(); inp.select(); $('pBtn').innerHTML='Nochmal prüfen <kbd>Enter</kbd>';
+    return;
+  }
+  const zweiter = V.versuch>0;
   V.fertig=true; $('eing').disabled=true;
-  const ok = erg!=='nein';
-  let txt = ok ? (erg==='fast' ? '<b>Fast richtig</b> – kleiner Tippfehler, zählt als richtig.' : '<b>Richtig!</b>') : `<b>Leider falsch.</b> Du hast geschrieben: „${esc(wert)}“`;
+  let txt = ok ? (erg==='fast' ? '<b>Fast richtig</b> – kleiner Tippfehler, zählt als richtig.' : zweiter ? '<b>Richtig – im zweiten Versuch!</b>' : '<b>Richtig!</b>') : `<b>Leider falsch.</b> Du hast geschrieben: „${esc(wert)}“. So ist es richtig:`;
   if(ok && S.richtung==='dl' && !gleichLat(wert,e.la)) txt += ` Gesucht war hier aber: <span class="lat">${esc(e.la)}</span>.`;
   $('erg').innerHTML = `<div class="${ok?'ok':'falsch'}">${txt}<div style="margin-top:10px">${loesung(e)}</div></div>
     <div class="unten" style="justify-content:center">${ok?'':'<button class="btn hell" onclick="dochRichtig()">Ich hatte doch recht</button>'}<button class="btn blau" onclick="weiter()">Weiter <kbd>Enter</kbd></button></div>`;
   $('pBtn').classList.add('versteckt');
-  V.letztes = ok; merke(e.id, ok); if(ok) V.r++; else { V.w++; nochmal(e); }
+  V.letztes = ok; merke(e.id, ok); sessTick(ok); if(ok) V.r++; else { V.w++; nochmal(e); }
   document.querySelector('.unten .btn.blau').focus();
 }
 function dochRichtig(){
-  const e=V.q[V.i]; V.w--; V.r++; merke(e.id,true);
+  const e=V.q[V.i]; V.w--; V.r++; merke(e.id,true); if(SESS) SESS.r++;
   // Wiederholung wieder entfernen
   const idx = V.q.lastIndexOf(e); if(idx>V.i) V.q.splice(idx,1);
   V.falsch = V.falsch.filter(x=>x!==e); weiter();
@@ -615,12 +696,19 @@ function wahlOptionen(e){
   return shuffle([e, ...andere]);
 }
 function pruefeWahl(btn){
-  if(V.fertig) return;
-  V.fertig=true; const e=V.q[V.i], ok = btn.dataset.ok==='1';
+  if(V.fertig || btn.disabled) return;
+  const e=V.q[V.i], ok = btn.dataset.ok==='1';
+  // Erster Fehlversuch: nur markieren, noch nicht die Lösung zeigen
+  if(!ok && V.versuch===0){
+    V.versuch=1; btn.disabled=true; btn.classList.add('daneben');
+    $('erg').innerHTML = `<div class="hinweis"><b>Noch nicht richtig</b> – versuch es noch einmal.</div>`;
+    return;
+  }
+  V.fertig=true; const zweiter = V.versuch>0;
   document.querySelectorAll('#opts .opt').forEach(b => { b.disabled=true; if(b.dataset.ok==='1') b.classList.add('richtig'); });
   if(!ok) btn.classList.add('daneben');
-  merke(e.id, ok); if(ok) V.r++; else { V.w++; nochmal(e); }
-  $('erg').innerHTML = `<div class="${ok?'ok':'falsch'}">${ok?'<b>Richtig!</b>':'<b>Leider falsch.</b>'}<div style="margin-top:8px">${loesung(e)}</div></div>
+  merke(e.id, ok); sessTick(ok); if(ok) V.r++; else { V.w++; nochmal(e); }
+  $('erg').innerHTML = `<div class="${ok?'ok':'falsch'}">${ok?(zweiter?'<b>Richtig – im zweiten Versuch!</b>':'<b>Richtig!</b>'):'<b>Leider wieder falsch.</b> So ist es richtig:'}<div style="margin-top:8px">${loesung(e)}</div></div>
     <div class="unten" style="justify-content:center"><button class="btn blau" onclick="weiter()">Weiter <kbd>Enter</kbd></button></div>`;
 }
 function weiter(){ V.i++; zeigeKarte(); }
@@ -630,7 +718,7 @@ function vokEnde(){
   h += V.falsch.length ? `<p>Diese Wörter solltest du noch einmal anschauen:</p><table class="liste" style="max-width:520px;margin:0 auto">${V.falsch.map(e=>`<tr><td class="lat">${esc(e.la)}</td><td class="lat info">${esc(e.info)}</td><td>${esc(e.de)}</td></tr>`).join('')}</table>`
     : `<p>Alles gewusst – stark! 🎉</p>`;
   h += `<div class="unten" style="justify-content:center">${V.falsch.length?'<button class="btn" onclick="vokStarten(V.falsch.slice())">Fehler üben</button>':''}<button class="btn blau" onclick="vokStarten()">Noch einmal</button><button class="btn grau" onclick="abbrechen()">Zurück</button></div></div>`;
-  $('vokSpiel').innerHTML = h; vokInfo();
+  $('vokSpiel').innerHTML = h; vokInfo(); saveSess(); zeigeStats();
 }
 function zeigeListe(){
   const p = vokAuswahl(); let h = `<div class="fort"><span>Wortliste (${p.length})</span><button class="btn grau" onclick="abbrechen()">Schließen</button></div><table class="liste">`;
@@ -694,6 +782,7 @@ function gramStarten(){
   const aktiv = THEMEN.filter(t => themaVerfuegbar(t) && S.themen.includes(t.id));
   if(!aktiv.length){ alert('Bitte wähle mindestens ein Thema aus.'); return; }
   G = {themen:aktiv, r:0, w:0, nr:0, verlauf:[]};
+  sessStart('G'); $('fortschritt').classList.add('versteckt');
   $('gramStart').classList.add('versteckt'); $('gramSpiel').classList.remove('versteckt');
   naechsteAufgabe();
 }
@@ -702,7 +791,7 @@ function naechsteAufgabe(){
   for(let v=0; v<40 && !a; v++){ t = rnd(G.themen); a = t.f(); if(a && G.verlauf.includes(a.key) && v<30) a=null; }
   if(!a){ $('gramSpiel').innerHTML = '<p>Für diese Auswahl gibt es leider keine Aufgaben.</p><button class="btn grau" onclick="abbrechen()">Zurück</button>'; return; }
   G.verlauf.push(a.key); if(G.verlauf.length>15) G.verlauf.shift();
-  G.nr++; G.a=a; G.fertig=false;
+  G.nr++; G.a=a; G.t=t; G.fertig=false; G.versuch=0;
   let h = `<div class="fort"><span>Aufgabe ${G.nr} · <span class="hint">${t.n}</span></span><span class="punkte"><span class="r">✓ ${G.r}</span> · <span class="f">✗ ${G.w}</span></span></div>
     <div class="aufgabe">${a.q}</div>`;
   if(a.typ==='wahl') h += `<div class="opts" id="gopts">${a.opts.map((o,i)=>`<button class="opt ${a.lat?'lat':''}" data-i="${i}" onclick="gWahl(${i})">${o.t}</button>`).join('')}</div>`;
@@ -723,46 +812,75 @@ function naechsteAufgabe(){
   });
 }
 function gAuswerten(ok, extra){
-  G.fertig=true; if(ok) G.r++; else G.w++;
-  $('gErg').innerHTML = `<div class="${ok?'ok':'falsch'}"><b>${ok?rnd(['Richtig!','Super!','Genau!','Prima!']):'Leider nicht ganz.'}</b>${extra?' '+extra:''}${G.a.erkl?`<div style="margin-top:6px">${G.a.erkl}</div>`:''}</div>`;
+  G.fertig=true; if(ok) G.r++; else G.w++; sessTick(ok, G.t && G.t.id);
+  const titel = ok ? (G.versuch>0 ? 'Richtig – im zweiten Versuch!' : rnd(['Richtig!','Super!','Genau!','Prima!'])) : 'Leider nicht ganz.';
+  $('gErg').innerHTML = `<div class="${ok?'ok':'falsch'}"><b>${titel}</b>${extra?' '+extra:''}${G.a.erkl?`<div style="margin-top:6px">${G.a.erkl}</div>`:''}</div>`;
   const p=$('gPruef'); if(p) p.classList.add('versteckt');
   $('gUnten').innerHTML = `<button class="btn blau" id="gWeiter" onclick="naechsteAufgabe()">Nächste Aufgabe <kbd>Enter</kbd></button><button class="btn grau" onclick="gEnde()">Beenden</button>`;
   $('gWeiter').focus();
 }
+// Erster Fehlversuch: Hinweis zeigen, noch einmal probieren lassen
+function gHinweis(text){
+  G.versuch=1;
+  $('gErg').innerHTML = `<div class="hinweis"><b>Noch nicht richtig</b> – versuch es noch einmal.${text?'<br>'+text:''}</div>`;
+  const p=$('gPruef'); if(p) p.innerHTML = 'Nochmal prüfen <kbd>Enter</kbd>';
+}
 function gWahl(i){
-  if(G.fertig) return; const a=G.a;
+  if(G.fertig) return; const a=G.a, btn=document.querySelector(`#gopts .opt[data-i="${i}"]`);
+  if(btn.disabled) return;
+  if(!a.opts[i].ok && G.versuch===0 && a.opts.length>=3){
+    btn.disabled=true; btn.classList.add('daneben'); gHinweis(a.tipp ? 'Tipp: '+a.tipp : ''); return;
+  }
   document.querySelectorAll('#gopts .opt').forEach((b,j) => { b.disabled=true; if(a.opts[j].ok) b.classList.add('richtig'); });
-  if(!a.opts[i].ok) document.querySelector(`#gopts .opt[data-i="${i}"]`).classList.add('daneben');
+  if(!a.opts[i].ok) btn.classList.add('daneben');
   gAuswerten(a.opts[i].ok);
 }
 function gMehr(){
-  if(G.fertig) return; const a=G.a; let ok=true;
-  a.opts.forEach((o,i) => { const c=document.querySelector(`#c${i} input`).checked; c.disabled=true;
-    if(c!==o.ok) ok=false; if(o.ok) $('c'+i).classList.add('richtig'); else if(c) $('c'+i).classList.add('daneben'); });
+  if(G.fertig) return; const a=G.a;
+  const wahl = a.opts.map((o,i) => document.querySelector(`#c${i} input`).checked);
+  const ok = a.opts.every((o,i) => wahl[i]===o.ok);
+  if(!ok && G.versuch===0){ gHinweis(`Tipp: Es ${a.opts.filter(o=>o.ok).length===1?'ist genau eine Antwort':'sind '+a.opts.filter(o=>o.ok).length+' Antworten'} richtig. Überlege, welche Formen genau so aussehen.`); return; }
+  a.opts.forEach((o,i) => { document.querySelector(`#c${i} input`).disabled=true;
+    if(o.ok) $('c'+i).classList.add('richtig'); else if(wahl[i]) $('c'+i).classList.add('daneben'); });
   gAuswerten(ok, ok?'':'Richtig sind die grün markierten Antworten.');
 }
 function gTipp(){
   if(G.fertig) return naechsteAufgabe();
   const a=G.a, w=$('gEing').value.trim(); if(!w) return;
-  const ok = a.ans.some(x => gleichLat(x,w)); $('gEing').disabled=true;
+  const ok = a.ans.some(x => gleichLat(x,w));
+  if(!ok && G.versuch===0){
+    const nah = a.ans.some(x => lev(lat(x),lat(w))<=1);
+    gHinweis(nah ? 'Du bist ganz nah dran – schau dir die Endung genau an.' : 'Tipp: ' + (a.tipp ? a.tipp+' ' : '') + hinweisText(a.ans[0]));
+    $('gEing').focus(); $('gEing').select(); return;
+  }
+  $('gEing').disabled=true;
   let extra = ok ? (w!==a.ans[0] && ohneStriche(a.ans[0])!==a.ans[0] ? `Mit Längenstrichen: <b class="lat">${esc(a.ans[0])}</b>` : '') : `Richtig ist: <b class="lat">${esc(a.ans[0])}</b>`;
   gAuswerten(ok, extra);
 }
 function gTab(){
   if(G.fertig) return naechsteAufgabe();
-  const a=G.a; let ok=true;
+  const a=G.a; let ok=true; const pruef = [];
   a.zeilen.forEach((z,i) => {
-    if(z.geg) return; const el=$('t'+i), w=el.value.trim();
-    const r = z.sel ? w===z.ans[0] : z.ans.some(x=>gleichLat(x,w));
-    el.disabled=true; el.classList.add(r?'richtig':'daneben'); if(!r) ok=false;
-    if(!r || (!z.sel && w!==z.ans[0])) $('k'+i).innerHTML = `<span class="korr lat">${esc(z.ans[0])}</span>`;
+    if(z.geg) return; const el=$('t'+i); if(el.disabled) return;
+    const w=el.value.trim(), r = z.sel ? w===z.ans[0] : z.ans.some(x=>gleichLat(x,w));
+    pruef.push({z,i,el,w,r}); if(!r) ok=false;
   });
+  if(!ok && G.versuch===0){
+    // richtige Felder festhalten, falsche rot markieren – ohne Lösung
+    pruef.forEach(p => { p.el.classList.remove('richtig','daneben'); p.el.classList.add(p.r?'richtig':'daneben'); if(p.r) p.el.disabled=true; });
+    gHinweis('Die rot markierten Felder stimmen noch nicht. Verbessere sie und prüfe dann noch einmal.');
+    const erstes = pruef.find(p=>!p.r); if(erstes && erstes.el.focus) erstes.el.focus();
+    return;
+  }
+  pruef.forEach(p => { p.el.disabled=true; p.el.classList.remove('richtig','daneben'); p.el.classList.add(p.r?'richtig':'daneben');
+    if(!p.r || (!p.z.sel && p.w!==p.z.ans[0])) $('k'+p.i).innerHTML = `<span class="korr lat">${esc(p.z.ans[0])}</span>`; });
   gAuswerten(ok, ok?'':'Die richtigen Formen stehen grün daneben.');
 }
 function gEnde(){
   const n=G.r+G.w, p = n ? Math.round(100*G.r/n) : 0;
   $('gramSpiel').innerHTML = `<div class="zusammen"><p class="gross">${n?p+' %':'–'}</p><p>${n} Aufgaben · <b style="color:var(--gruen)">✓ ${G.r}</b> · <b style="color:var(--fehler)">✗ ${G.w}</b></p>
     <div class="unten" style="justify-content:center"><button class="btn blau" onclick="gramStarten()">Noch eine Runde</button><button class="btn grau" onclick="abbrechen()">Zurück</button></div></div>`;
+  saveSess(); zeigeStats();
 }
 
 /* ---------- Aufgaben-Generatoren ---------- */
@@ -783,7 +901,7 @@ function aufgSatz(){
     AB:'Die adverbiale Bestimmung gibt die Umstände an, z. B. „Wohin?“ oder „Wann?“ (hier: Präposition + Akkusativ).'};
   let erkl = ERKL[r]; if(gruppen[ziel].t==='Cantat') erkl += ' Hier steckt das Subjekt (sie) mit im Prädikat: „verstecktes“ Subjekt (G4).';
   return {key:satz+ziel, typ:'wahl', q:`Welches Satzglied ist markiert?<div class="satz lat">${html}</div>`,
-    opts: rollen.map(([c,n]) => opt(n, c===r)), erkl};
+    opts: rollen.map(([c,n]) => opt(n, c===r)), erkl, tipp:'Frag nach dem markierten Wort: Wer oder was? – Wen oder was? – Was tut jemand? – Wohin / Wann?'};
 }
 function aufgGenus(){
   const n = rnd(nomenPool(true));
@@ -798,7 +916,7 @@ function aufgNomSg(){
     return {key:'ns'+n.la+k, typ:'wahl', lat:false, q:`Bestimme den Kasus: <b class="lat">${esc(f[k])}</b>`,
       opts:[opt('Nominativ Singular',k==='ns'), opt('Akkusativ Singular',k==='as')], erkl: `${nounInfo(n)}<br>Akkusativ Singular endet auf -um / -am / -em.`};
   }
-  return {key:'nb'+n.la, typ:'tipp', q:`Bilde den <b>Akkusativ Singular</b> von <b class="lat">${esc(n.la)}</b> (${esc(nameDe(n))}).`, ans:[f.as], erkl: nounInfo(n)};
+  return {key:'nb'+n.la, typ:'tipp', q:`Bilde den <b>Akkusativ Singular</b> von <b class="lat">${esc(n.la)}</b> (${esc(nameDe(n))}).`, ans:[f.as], tipp:'Der Akkusativ Singular endet auf -um, -am oder -em.', erkl: nounInfo(n)};
 }
 function aufgPlural(){
   const n = rnd(nomenPool()), f = nForms(n), slots = n.pl ? ['np','ap'] : ['ns','as','np','ap'];
@@ -813,7 +931,7 @@ function aufgPlural(){
   if(v<.75){
     const k = rnd(slots.filter(s=>s!=='ns'&&s!=='np') .concat(n.pl?[]:['np']));
     const basis = n.pl ? f.np : f.ns;
-    return {key:'pf'+n.la+k, typ:'tipp', q:`Bilde den <b>${KASUS[k]}</b> von <b class="lat">${esc(basis)}</b> (${esc(nameDe(n))}).`, ans:[f[k]], erkl: nounInfo(n)};
+    return {key:'pf'+n.la+k, typ:'tipp', q:`Bilde den <b>${KASUS[k]}</b> von <b class="lat">${esc(basis)}</b> (${esc(nameDe(n))}).`, ans:[f[k]], tipp:'Überlege zuerst, zu welcher Deklination das Wort gehört.', erkl: nounInfo(n)};
   }
   return {key:'pd'+n.la, typ:'wahl', q:`Zu welcher Deklination gehört <b class="lat">${esc(n.pl?f.np:f.ns+', '+f.as)}</b>?`,
     opts:['o','a','k'].map(d => opt(DEKL[d], d===n.d)), erkl: nounInfo(n)};
@@ -829,7 +947,7 @@ function aufgKonjKl(){
   const v = rnd(verbPool(true)), f = vForms(v);
   const form = (S.lek>=2 && Math.random()<.35) ? f.p3 : v.inf;
   return {key:'kk'+v.inf+form, typ:'wahl', q:`Zu welcher Konjugationsklasse gehört <b class="lat">${esc(form)}</b>${form!==v.inf?` (Infinitiv: <span class="lat">${esc(v.inf)}</span>)`:''}?`,
-    opts:['a','e','i','k'].map(k => opt(KONJ[k], k===v.k)),
+    opts:['a','e','i','k'].map(k => opt(KONJ[k], k===v.k)), tipp:'Schau auf den Laut vor der Infinitivendung -re – und auf die Längenstriche.',
     erkl:`<span class="lat">${esc(v.inf)}</span> (${esc(vocDe(v.inf))}): Stamm <b class="lat">${esc(stammVon(v))}</b> → ${KONJ[v.k]}.${v.k==='k'?' Bei der konsonantischen Konjugation endet der Stamm auf einen Konsonanten; der Infinitiv hat ein kurzes -e- (-ere).':''}`};
 }
 function aufgVerb3(){
@@ -841,7 +959,7 @@ function aufgVerb3(){
       erkl:`<span class="lat">${esc(v.inf)}</span> – ${esc(vocDe(v.inf))}. 3. P. Sg. endet auf -t, 3. P. Pl. auf -nt, der Infinitiv auf -re.`};
   }
   const k = rnd(['s3','p3']);
-  return {key:'v3b'+v.inf+k, typ:'tipp', q:`Bilde die <b>${k==='s3'?'3. Person Singular':'3. Person Plural'}</b> von <b class="lat">${esc(v.inf)}</b> (${esc(vocDe(v.inf))}).`, ans:[f[k]],
+  return {key:'v3b'+v.inf+k, typ:'tipp', q:`Bilde die <b>${k==='s3'?'3. Person Singular':'3. Person Plural'}</b> von <b class="lat">${esc(v.inf)}</b> (${esc(vocDe(v.inf))}).`, ans:[f[k]], tipp:'Bestimme zuerst die Konjugationsklasse – brauchst du einen Bindevokal?',
     erkl:`${KONJ[v.k]}${v.k==='k'||v.k==='i'?' – Achtung Bindevokal: '+(k==='p3'?'-u-nt':'-i-t'):''}`};
 }
 function aufgKongr(){
@@ -859,7 +977,7 @@ function aufgVokativ(){
   let wahl;
   const nomen = NOUNS.filter(n=>n.l<=S.lek && n.an && !n.pl);
   if(Math.random()<.45) wahl = rnd(NAMEN); else { const n=rnd(nomen); wahl=[n.la, nForms(n).vok]; }
-  return {key:'vk'+wahl[0], typ:'tipp', q:`Wie lautet der <b>Vokativ</b> (die Anrede) von <b class="lat">${esc(wahl[0])}</b>?`, ans:[wahl[1]],
+  return {key:'vk'+wahl[0], typ:'tipp', q:`Wie lautet der <b>Vokativ</b> (die Anrede) von <b class="lat">${esc(wahl[0])}</b>?`, ans:[wahl[1]], tipp:'Nur in der o-Deklination ändert sich die Endung.',
     erkl:'Der Vokativ ist meistens gleich dem Nominativ. Nur in der o-Deklination gilt im Singular: -us → -e (Aule!), -ius → -ī (Decī!).'};
 }
 function personenErlaubt(){ return S.lek>=3 ? PERS : S.lek>=2 ? ['s3','p3'] : ['s3']; }
@@ -868,13 +986,13 @@ function aufgPers(){
   const v = rnd(pool), f = vForms(v), k = rnd(PERS.concat(['inf']));
   const form = f[k];
   return {key:'pe'+v.inf+k, typ:'wahl', q:`Bestimme die Form: <b class="lat" style="font-size:1.4rem">${esc(form)}</b>`,
-    opts:[...PERS,'inf'].map(p => opt(PERSNAME[p], f[p]===form)),
+    opts:[...PERS,'inf'].map(p => opt(PERSNAME[p], f[p]===form)), tipp:'Personalendungen: -ō, -s, -t, -mus, -tis, -nt; Infinitiv: -re.',
     erkl: k==='inf' ? `Das ist der Infinitiv von <span class="lat">${esc(v.inf)}</span> (Endung -re).` :
       `<span class="lat">${esc(v.inf)}</span> (${esc(vocDe(v.inf))}): <b class="lat">${esc(form)}</b> = ${PERSNAME[k]} (${PERSDE[k]})${v.k.length===1?` – Personalendung ${ENDUNG[k]}`:''}.`};
 }
 function aufgBilden(){
   const v = rnd(verbPool()), f = vForms(v), k = rnd(PERS);
-  return {key:'bi'+v.inf+k, typ:'tipp', q:`Bilde die <b>${PERSNAME[k]}</b> (${PERSDE[k]}) von <b class="lat">${esc(v.inf)}</b> (${esc(vocDe(v.inf))}).`, ans:[f[k]],
+  return {key:'bi'+v.inf+k, typ:'tipp', q:`Bilde die <b>${PERSNAME[k]}</b> (${PERSDE[k]}) von <b class="lat">${esc(v.inf)}</b> (${esc(vocDe(v.inf))}).`, ans:[f[k]], tipp:`Personalendung ${ENDUNG[k]} – denk an den Bindevokal bei der ${KONJ[v.k]}.`,
     erkl:`${KONJ[v.k]} · Stamm <span class="lat">${esc(stammVon(v))}</span> · Personalendungen -ō, -s, -t, -mus, -tis, -nt${v.k==='a'&&k==='s1'?' (in der 1. P. Sg. „verschluckt“ das -ō das -a- des Stammes)':''}.`};
 }
 function aufgKonjTab(){
@@ -922,7 +1040,7 @@ function aufgImp(){
     const art = rnd(['is','ip','vs','vp']);
     const AUF = {is:'Befiehl <b>einer</b> Person', ip:'Befiehl <b>mehreren</b> Personen', vs:'Verbiete <b>einer</b> Person', vp:'Verbiete <b>mehreren</b> Personen'};
     const ans = {is:f.is, ip:f.ip, vs:'nōlī '+v.inf, vp:'nōlīte '+v.inf}[art];
-    return {key:'im'+v.inf+art, typ:'tipp', q:`${AUF[art]}: <b class="lat">${esc(v.inf)}</b> (${esc(de)})`, ans:[ans],
+    return {key:'im'+v.inf+art, typ:'tipp', q:`${AUF[art]}: <b class="lat">${esc(v.inf)}</b> (${esc(de)})`, ans:[ans], tipp: art[0]==='v' ? 'Ein Verbot bildest du mit nōlī / nōlīte.' : 'Ein Befehl wird aus dem Stamm gebildet.',
       erkl:'Befehl: Singular = Stamm (+ e), Plural = Stamm + (i)te · Verbot: nōlī / nōlīte + Infinitiv' + (['dūcere','dīcere'].includes(v.inf)&&art==='is'?' · Ausnahme: dīc! dūc!':'')};
   }
   // Erkennen (wie „Teste dich“ Nr. 6)
@@ -933,7 +1051,7 @@ function aufgImp(){
   const k = rnd(kandidaten);
   if(!k.t) return null;
   return {key:'ie'+k.t, typ:'wahl', q:`Ist <b class="lat" style="font-size:1.3rem">${esc(k.t)}</b> ein Befehl oder ein Verbot?`,
-    opts:['Befehl (Singular)','Befehl (Plural)','Verbot (Singular)','Verbot (Plural)','kein Befehl / Verbot'].map(o=>opt(o,o===k.a)),
+    opts:['Befehl (Singular)','Befehl (Plural)','Verbot (Singular)','Verbot (Plural)','kein Befehl / Verbot'].map(o=>opt(o,o===k.a)), tipp:'Befehl: Stamm (+e) bzw. -(i)te · Verbot: nōlī / nōlīte + Infinitiv.',
     erkl: k.t===f.p2 ? `Vorsicht: <span class="lat">${esc(f.p2)}</span> heißt „ihr ${esc(de)}“ – der Befehl wäre <span class="lat">${esc(f.ip)}!</span>` : k.t===f.inf ? `Das ist der Infinitiv. Mit nōlī davor wäre es ein Verbot.` : ''};
 }
 function aufgFrage(){
@@ -947,7 +1065,7 @@ function aufgFrage(){
   const A = {o:'Ja oder Nein (offene Satzfrage)', j:'Ja / Doch', n:'Nein', w:'eine Auskunft (Wortfrage mit Fragewort)'};
   const sig = {o:'-ne ist ein neutrales Fragesignal: die Antwort ist offen.', j:'nōnne erwartet die Antwort „Ja / Doch“.', n:'num erwartet die Antwort „Nein“.', w:'Hier steht ein Fragewort (cūr?, quid?, quis?, ubi?). Das ist eine Wortfrage.'}[t];
   return {key:'fr'+la, typ:'wahl', q:`Welche Antwort erwartet der Fragende?<div class="satz lat">${esc(la)}</div>`,
-    opts: Object.keys(A).map(x=>opt(A[x], x===t)), erkl:`${sig}<br><i>${esc(de)}</i>`};
+    opts: Object.keys(A).map(x=>opt(A[x], x===t)), tipp:'Achte auf das Fragesignal: -ne, num, nōnne – oder ein Fragewort.', erkl:`${sig}<br><i>${esc(de)}</i>`};
 }
 
 /* ================================================================
@@ -955,7 +1073,9 @@ function aufgFrage(){
    ================================================================ */
 if(typeof document!=='undefined' && document.body){
   chipGruppe('vokModus','modus','m'); chipGruppe('vokRichtung','richtung','r'); chipGruppe('vokFilter','filter','f');
-  zeigeAuswahl(); zeigeTab(S.tab);
+  zeigeAuswahl(); zeigeTab(S.tab); zeigeStats();
+  window.addEventListener('pagehide', () => { if(SESS){ const t=SESS.t; saveSess(); sessStart(t); } });
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden' && SESS){ const t=SESS.t; saveSess(); sessStart(t); } });
   document.addEventListener('keydown', ev => {
     if(ev.target.tagName==='INPUT' || ev.target.tagName==='SELECT') return;
     if(S.tab==='vok' && V && !$('vokSpiel').classList.contains('versteckt')){
