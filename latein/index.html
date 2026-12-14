@@ -499,42 +499,130 @@ const heute = () => { const t=new Date(); return t.getFullYear()+'-'+String(t.ge
 const datumDe = d => d.split('-').reverse().join('.');
 const minuten = s => Math.round(s/60);
 let SESS = null;
-function sessStart(t){ saveSess(); SESS = {d:heute(), s:0, n:0, r:0, t, th:{}, last:Date.now()}; }
+function sessStart(t){ saveSess(); SESS = {d:heute(), uhr:uhrzeit(), s:0, n:0, r:0, t, th:{}, lek:(S.bis?'bis ':'nur ')+lekName(S.lek), last:Date.now()}; }
 function sessTick(ok, thema){
   if(!SESS) return; const now=Date.now();
   SESS.s += Math.min((now-SESS.last)/1000, 60); SESS.last=now; SESS.n++; if(ok) SESS.r++;
   if(thema){ const x = SESS.th[thema] || [0,0]; x[1]++; if(ok) x[0]++; SESS.th[thema]=x; }
 }
+/* ---------- Automatische Meldung an die Google-Tabelle (Google-Formular) ----------
+   Jede beendete Übungsrunde wird still an ein Google-Formular geschickt.
+   Die Antworten landen in der Tabelle des Vaters – Julius hat darauf keinen Zugriff. */
+const MELDUNG = {
+  formId: '1FAIpQLSc7zh1DCg23LesAPr4Sf2bzbmLkG991uAaSoo1XrXj-t-Jlng',   // Formular „Übungsberichte Julius“
+  felder: {            // entry.-Nummern der Formularfragen
+    trainer:'38650193', art:'2048981736', datum:'1408834018', minuten:'1687657331',
+    aufgaben:'1040864744', richtig:'1252531604', prozent:'1197682645', details:'1836338989'
+  }
+};
+let WARTESCHLANGE = [];
+try { WARTESCHLANGE = JSON.parse(localStorage.getItem('latein-meldungen')||'[]') || []; } catch(e){ WARTESCHLANGE=[]; }
+function melde(runde){
+  if(!MELDUNG.formId) return;
+  WARTESCHLANGE.push(runde); if(WARTESCHLANGE.length>200) WARTESCHLANGE = WARTESCHLANGE.slice(-200);
+  try{ localStorage.setItem('latein-meldungen', JSON.stringify(WARTESCHLANGE)); }catch(e){}
+  sendeWarteschlange();
+}
+let sendetGerade = false;
+async function sendeWarteschlange(){
+  if(!MELDUNG.formId || sendetGerade || !WARTESCHLANGE.length || (typeof navigator!=='undefined' && navigator.onLine===false)) return;
+  sendetGerade = true;
+  try{
+    while(WARTESCHLANGE.length){
+      const x = WARTESCHLANGE[0], f = MELDUNG.felder, p = new URLSearchParams();
+      const details = x.t==='G' ? Object.entries(x.th||{}).map(([id,[r,n]]) => { const t=THEMEN.find(t=>t.id===id); return `${t?t.n:id}: ${r}/${n}`; }).join('; ') : (x.lek||'');
+      const werte = {trainer:'Latein', art: x.t==='G'?'Grammatik':'Vokabeln', datum: `${datumDe(x.d)} ${x.uhr||''}`.trim(),
+        minuten: String(Math.max(1,minuten(x.s))), aufgaben:String(x.n), richtig:String(x.r), prozent: String(x.n?Math.round(100*x.r/x.n):0), details};
+      Object.entries(f).forEach(([k,id]) => { if(id) p.append('entry.'+id, werte[k]); });
+      await fetch(`https://docs.google.com/forms/d/e/${MELDUNG.formId}/formResponse`, {method:'POST', mode:'no-cors', body:p, keepalive:true});
+      WARTESCHLANGE.shift(); try{ localStorage.setItem('latein-meldungen', JSON.stringify(WARTESCHLANGE)); }catch(e){}
+    }
+  } catch(e){ /* offline – später erneut versuchen */ }
+  sendetGerade = false;
+}
+const uhrzeit = () => { const t=new Date(); return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'); };
 function saveSess(){
-  if(SESS && SESS.n){ LOG.push({d:SESS.d, s:Math.round(SESS.s), n:SESS.n, r:SESS.r, t:SESS.t, th:SESS.th}); if(LOG.length>400) LOG=LOG.slice(-400); speichern(); }
+  if(SESS && SESS.n){
+    const runde = {d:SESS.d, uhr:SESS.uhr, s:Math.round(SESS.s), n:SESS.n, r:SESS.r, t:SESS.t, th:SESS.th, lek:SESS.lek};
+    LOG.push(runde); if(LOG.length>400) LOG=LOG.slice(-400); speichern(); melde(runde);
+  }
   SESS=null;
 }
-function zeigeStats(){
-  if(typeof document==='undefined') return;
+function statDaten(){
   const alle = (() => { const m=new Map(); VOC.forEach(v=>m.set(v.la,v)); return [...m.values()]; })();
   const kann = e => STAT[e.id] && STAT[e.id].z===1;
-  const kn = alle.filter(kann).length;
   const t0 = heute(), wk = new Date(); wk.setDate(wk.getDate()-6);
   const wkS = wk.getFullYear()+'-'+String(wk.getMonth()+1).padStart(2,'0')+'-'+String(wk.getDate()).padStart(2,'0');
   const summe = f => LOG.filter(f).reduce((a,x)=>a+x.s,0);
-  const tHeute = summe(x=>x.d===t0), tWoche = summe(x=>x.d>=wkS);
-  const tage = new Set(LOG.filter(x=>x.d>=wkS).map(x=>x.d)).size;
-  const zeilen = LEK.map(l => { const ws = alle.filter(e=>e.l===l.n); return {name:lekName(l.n), k:ws.filter(kann).length, n:ws.length}; });
   const gram = {}; LOG.filter(x=>x.d>=wkS && x.t==='G').forEach(x => Object.entries(x.th||{}).forEach(([id,[r,n]]) => { const g=gram[id]||[0,0]; g[0]+=r; g[1]+=n; gram[id]=g; }));
-  const gN = Object.values(gram).reduce((a,x)=>a+x[1],0), gR = Object.values(gram).reduce((a,x)=>a+x[0],0);
-  $('stats').innerHTML = `<div class="kpi"><div><b>${minuten(tHeute)}</b><span>Min. heute</span></div><div><b>${minuten(tWoche)}</b><span>Min. in 7 Tagen (${tage} Tage)</span></div><div><b>${kn}</b><span>von ${alle.length} Vokabeln gekonnt</span></div></div>`
-    + zeilen.map(z => `<div class="ub"><span>${esc(z.name)}</span><span class="tr"><i style="width:${z.n?Math.round(z.k/z.n*100):0}%"></i></span><span class="v">${z.k} / ${z.n}</span></div>`).join('')
-    + `<p class="hint">Grammatik in den letzten 7 Tagen: ${gN ? `${gN} Aufgaben, ${Math.round(100*gR/gN)} % richtig` : 'noch keine Aufgaben'}.<br>„Gekonnt“ heißt: beim letzten Abfragen richtig. Gezählt wird nur aktive Übungszeit.</p>
-    <div class="unten"><a class="btn wa" id="wa" target="_blank" rel="noopener">Bericht per WhatsApp schicken</a><button class="btn grau" id="cp">Bericht kopieren</button></div>`;
-  const letzte = LOG.slice(-5).reverse().map(x => `• ${datumDe(x.d)}: ${x.t==='G'?'Grammatik':'Vokabeln'} – ${x.r} von ${x.n} richtig, ${Math.max(1,minuten(x.s))} Min.`).join('\n');
-  const gText = Object.entries(gram).map(([id,[r,n]]) => { const t=THEMEN.find(t=>t.id===id); return `• ${t?t.n:id}: ${r} / ${n}`; }).join('\n');
-  const bericht = `Latein-Trainer – Bericht vom ${datumDe(t0)}\n`
-    + `Heute geübt: ${minuten(tHeute)} Min.\nLetzte 7 Tage: ${minuten(tWoche)} Min. an ${tage} Tagen\nVokabeln gekonnt: ${kn} von ${alle.length}\n\n`
-    + zeilen.map(z => `${z.name}: ${z.k} / ${z.n}`).join('\n')
-    + `\n\nGrammatik (letzte 7 Tage): ${gN ? `${gN} Aufgaben, ${Math.round(100*gR/gN)} % richtig${gText?'\n'+gText:''}` : 'noch nicht geübt'}`
-    + (letzte ? `\n\nLetzte Runden:\n${letzte}` : '');
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(bericht);
-  $('cp').onclick = async () => { try { await navigator.clipboard.writeText(bericht); $('cp').textContent='Kopiert ✓'; } catch(e){ $('cp').textContent='Kopieren nicht möglich'; } };
+  return {
+    t0, total: alle.length, kn: alle.filter(kann).length,
+    tHeute: summe(x=>x.d===t0), tWoche: summe(x=>x.d>=wkS), tage: new Set(LOG.filter(x=>x.d>=wkS).map(x=>x.d)).size,
+    zeilen: LEK.map(l => { const ws = alle.filter(e=>e.l===l.n); return {name:lekName(l.n), k:ws.filter(kann).length, n:ws.length}; }),
+    gram: Object.entries(gram).map(([id,[r,n]]) => { const t=THEMEN.find(t=>t.id===id); return {name:t?t.n:id, r, n}; }),
+    gN: Object.values(gram).reduce((a,x)=>a+x[1],0), gR: Object.values(gram).reduce((a,x)=>a+x[0],0),
+    letzte: LOG.slice(-5).reverse()
+  };
+}
+function zeigeStats(){
+  if(typeof document==='undefined') return;
+  const D = statDaten();
+  $('stats').innerHTML = `<div class="kpi"><div><b>${minuten(D.tHeute)}</b><span>Min. heute</span></div><div><b>${minuten(D.tWoche)}</b><span>Min. in 7 Tagen (${D.tage} Tage)</span></div><div><b>${D.kn}</b><span>von ${D.total} Vokabeln gekonnt</span></div></div>`
+    + D.zeilen.map(z => `<div class="ub"><span>${esc(z.name)}</span><span class="tr"><i style="width:${z.n?Math.round(z.k/z.n*100):0}%"></i></span><span class="v">${z.k} / ${z.n}</span></div>`).join('')
+    + `<p class="hint">Grammatik in den letzten 7 Tagen: ${D.gN ? `${D.gN} Aufgaben, ${Math.round(100*D.gR/D.gN)} % richtig` : 'noch keine Aufgaben'}.<br>„Gekonnt“ heißt: beim letzten Abfragen richtig. Gezählt wird nur aktive Übungszeit.</p>
+    <div class="unten"><button class="btn wa" id="wa" onclick="berichtAlsBild()">Bericht als Bild senden</button></div><p class="hint" id="waHinweis"></p>`;
+  sendeWarteschlange();
+}
+// Bericht als Bild (PNG) erzeugen und über das Teilen-Menü (WhatsApp) senden
+function berichtCanvas(){
+  const D = statDaten(), W = 1080, P = 60;
+  const zeilen = [];
+  const add = (t, art) => zeilen.push({t, art});
+  add('Latein-Trainer – Bericht','titel');
+  add(`erstellt am ${datumDe(D.t0)} um ${uhrzeit()} Uhr`,'klein');
+  add('','luecke');
+  add(`Heute geübt: ${minuten(D.tHeute)} Min.`,'text');
+  add(`Letzte 7 Tage: ${minuten(D.tWoche)} Min. an ${D.tage} Tagen`,'text');
+  add(`Vokabeln gekonnt: ${D.kn} von ${D.total}`,'text');
+  add('','luecke');
+  D.zeilen.forEach(z => zeilen.push({art:'balken', z}));
+  add('','luecke');
+  add(`Grammatik (letzte 7 Tage): ${D.gN ? `${D.gN} Aufgaben, ${Math.round(100*D.gR/D.gN)} % richtig` : 'noch nicht geübt'}`,'fett');
+  D.gram.forEach(g => add(`• ${g.name}: ${g.r} / ${g.n}`,'text'));
+  if(D.letzte.length){ add('','luecke'); add('Letzte Runden:','fett');
+    D.letzte.forEach(x => add(`• ${datumDe(x.d)}${x.uhr?' '+x.uhr:''}: ${x.t==='G'?'Grammatik':'Vokabeln'} – ${x.r} von ${x.n} richtig, ${Math.max(1,minuten(x.s))} Min.`,'text')); }
+  const H = {titel:76, klein:44, luecke:24, text:48, fett:52, balken:52};
+  const hoehe = P*2 + zeilen.reduce((a,z)=>a+H[z.art],0) + 30;
+  const c = document.createElement('canvas'); c.width=W; c.height=hoehe; const g=c.getContext('2d');
+  g.fillStyle='#faf6ee'; g.fillRect(0,0,W,hoehe);
+  g.fillStyle='#2b4c7e'; g.fillRect(0,0,W,16);
+  let y = P; const F = 'Segoe UI, Roboto, Arial, sans-serif';
+  zeilen.forEach(z => {
+    if(z.art==='titel'){ g.fillStyle='#2b4c7e'; g.font=`bold 52px ${F}`; g.fillText(z.t,P,y+50); }
+    else if(z.art==='klein'){ g.fillStyle='#6b6b6b'; g.font=`28px ${F}`; g.fillText(z.t,P,y+30); }
+    else if(z.art==='text'){ g.fillStyle='#222'; g.font=`32px ${F}`; g.fillText(z.t,P,y+36); }
+    else if(z.art==='fett'){ g.fillStyle='#222'; g.font=`bold 34px ${F}`; g.fillText(z.t,P,y+38); }
+    else if(z.art==='balken'){
+      const {name,k,n} = z.z; g.fillStyle='#222'; g.font=`30px ${F}`; g.fillText(name,P,y+34);
+      const bx=P+220, bw=W-P*2-220-150; g.fillStyle='#e4dccb'; g.fillRect(bx,y+14,bw,22);
+      g.fillStyle='#2e7d32'; g.fillRect(bx,y+14,n?bw*k/n:0,22);
+      g.fillStyle='#6b6b6b'; g.textAlign='right'; g.fillText(`${k} / ${n}`,W-P,y+34); g.textAlign='left';
+    }
+    y += H[z.art];
+  });
+  return c;
+}
+async function berichtAlsBild(){
+  const c = berichtCanvas();
+  const blob = await new Promise(r => c.toBlob(r,'image/png'));
+  const name = `Latein-Bericht ${datumDe(heute())}.png`;
+  const datei = new File([blob], name, {type:'image/png'});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[datei]})){ await navigator.share({files:[datei], title:'Latein-Bericht'}); return; }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  // Kein Teilen möglich (z. B. am PC): Bild herunterladen
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  $('waHinweis').textContent = 'Das Bild wurde heruntergeladen. Du kannst es jetzt in WhatsApp verschicken.';
 }
 // Hinweis für den zweiten Versuch: Anfangsbuchstabe und Länge
 function hinweisText(loes){
@@ -1074,6 +1162,7 @@ function aufgFrage(){
 if(typeof document!=='undefined' && document.body){
   chipGruppe('vokModus','modus','m'); chipGruppe('vokRichtung','richtung','r'); chipGruppe('vokFilter','filter','f');
   zeigeAuswahl(); zeigeTab(S.tab); zeigeStats();
+  window.addEventListener('online', sendeWarteschlange);
   window.addEventListener('pagehide', () => { if(SESS){ const t=SESS.t; saveSess(); sessStart(t); } });
   document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden' && SESS){ const t=SESS.t; saveSess(); sessStart(t); } });
   document.addEventListener('keydown', ev => {
