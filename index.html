@@ -731,10 +731,68 @@ function renderStats(){
   $('stats').innerHTML = `<div class="kpi"><div><b>${mins(tToday)}</b><span>Min. heute</span></div><div><b>${mins(tWeek)}</b><span>Min. in 7 Tagen (${days} Tage)</span></div><div><b>${kn}</b><span>von ${keys.size} Wörtern gekonnt</span></div></div>` +
     rows.map(r => `<div class="ub"><span>${esc(r.name)}</span><span class="tr"><i style="width:${Math.round(r.k / r.n * 100)}%"></i></span><span class="v">${r.k} / ${r.n}</span></div>`).join('') +
     `<p class="hint">\u201eGekonnt\u201c hei\u00dft: beim letzten Abfragen richtig. Gez\u00e4hlt wird nur aktive \u00dcbungszeit.</p>
-    <div class="row"><a class="btn yes" id="wa" target="_blank" rel="noopener">Bericht per WhatsApp schicken</a><button class="btn alt" id="cp">Bericht kopieren</button></div>`;
+    <div class="row"><button class="btn yes" id="wa">Bericht als Bild senden</button></div>`;
   const rep = report(rows, kn, keys.size, tToday, tWeek, days);
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(rep);
-  $('cp').onclick = async () => { try { await navigator.clipboard.writeText(rep); $('cp').textContent = 'Kopiert \u2713'; } catch(e) { $('cp').textContent = 'Kopieren nicht m\u00f6glich'; } };
+  $('wa').onclick = () => berichtAlsBild(rep);
+}
+// ---- Automatische Meldung an die Google-Tabelle (Formular „Übungsberichte Julius“)
+const MELDUNG = {
+  formId: '1FAIpQLSc7zh1DCg23LesAPr4Sf2bzbmLkG991uAaSoo1XrXj-t-Jlng',
+  felder: { trainer:'38650193', art:'2048981736', datum:'1408834018', minuten:'1687657331',
+    aufgaben:'1040864744', richtig:'1252531604', prozent:'1197682645', details:'1836338989' }
+};
+const uhrzeit = () => { const t=new Date(); return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'); };
+let WARTESCHLANGE = [];
+try { WARTESCHLANGE = JSON.parse(localStorage.getItem('englisch-meldungen')||'[]') || []; } catch(e){ WARTESCHLANGE=[]; }
+function melde(x){
+  let teile = '';
+  try { teile = UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).map(p => u.name.split(' \u2013')[0] + ' ' + p.name)).join(', '); } catch(e){}
+  WARTESCHLANGE.push({d:x.d, uhr:uhrzeit(), s:x.s, n:x.n, r:x.r, details:teile});
+  if(WARTESCHLANGE.length>200) WARTESCHLANGE = WARTESCHLANGE.slice(-200);
+  try{ localStorage.setItem('englisch-meldungen', JSON.stringify(WARTESCHLANGE)); }catch(e){}
+  sendeWarteschlange();
+}
+let sendetGerade = false;
+async function sendeWarteschlange(){
+  if(sendetGerade || !WARTESCHLANGE.length || navigator.onLine===false) return;
+  sendetGerade = true;
+  try{
+    while(WARTESCHLANGE.length){
+      const x = WARTESCHLANGE[0], f = MELDUNG.felder, p = new URLSearchParams();
+      const werte = {trainer:'Englisch', art:'Vokabeln', datum: x.d.split('-').reverse().join('.') + ' ' + x.uhr,
+        minuten: String(Math.max(1, Math.round(x.s/60))), aufgaben:String(x.n), richtig:String(x.r), prozent:String(x.n?Math.round(100*x.r/x.n):0), details:x.details||''};
+      Object.entries(f).forEach(([k,id]) => p.append('entry.'+id, werte[k]));
+      await fetch('https://docs.google.com/forms/d/e/' + MELDUNG.formId + '/formResponse', {method:'POST', mode:'no-cors', body:p, keepalive:true});
+      WARTESCHLANGE.shift(); try{ localStorage.setItem('englisch-meldungen', JSON.stringify(WARTESCHLANGE)); }catch(e){}
+    }
+  } catch(e){ /* offline – später erneut */ }
+  sendetGerade = false;
+}
+window.addEventListener('online', () => sendeWarteschlange());
+setTimeout(() => sendeWarteschlange(), 1500);
+// ---- Bericht als Bild (PNG) über das Teilen-Menü (WhatsApp) senden
+function berichtCanvas(text){
+  const zeilen = text.split('\n'), W = 1080, P = 60, LH = 46;
+  const c = document.createElement('canvas'); c.width = W; c.height = P*2 + 90 + zeilen.length*LH; const g = c.getContext('2d');
+  const F = 'Nunito, Segoe UI, Roboto, Arial, sans-serif';
+  g.fillStyle = '#ffffff'; g.fillRect(0,0,W,c.height); g.fillStyle = '#2f5d8a'; g.fillRect(0,0,W,16);
+  let y = P;
+  zeilen.forEach((z,i) => {
+    if(i===0){ g.fillStyle='#2f5d8a'; g.font='bold 46px '+F; g.fillText(z,P,y+40); y+=64;
+      g.fillStyle='#6b6b6b'; g.font='28px '+F; g.fillText('erstellt um ' + uhrzeit() + ' Uhr', P, y+26); y+=56; return; }
+    g.fillStyle='#222'; g.font=(/:$/.test(z)?'bold ':'')+'32px '+F; g.fillText(z,P,y+34); y+=LH;
+  });
+  return c;
+}
+async function berichtAlsBild(text){
+  const c = berichtCanvas(text);
+  const blob = await new Promise(r => c.toBlob(r,'image/png'));
+  const name = 'Englisch-Bericht ' + today().split('-').reverse().join('.') + '.png';
+  const datei = new File([blob], name, {type:'image/png'});
+  try{ if(navigator.canShare && navigator.canShare({files:[datei]})){ await navigator.share({files:[datei], title:'Englisch-Bericht'}); return; } }
+  catch(e){ if(e && e.name==='AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  $('wa').textContent = 'Bild heruntergeladen \u2013 jetzt in WhatsApp senden';
 }
 function report(rows, kn, total, tToday, tWeek, days){
   const last = log.slice(-5).reverse().map(x => `\u2022 ${x.d.split('-').reverse().join('.')}: ${x.r} von ${x.n} richtig, ${Math.max(1, mins(x.s))} Min.`).join('\n');
@@ -817,7 +875,7 @@ $('start').addEventListener('click', () => {
   show();
 });
 $('quit').addEventListener('click', backToSetup);
-function saveSess(){ if (sess && sess.n){ log.push({d: sess.d, s: Math.round(sess.s), n: sess.n, r: sess.r}); if (log.length > 400) log = log.slice(-400); store.set('log', log); } sess = null; }
+function saveSess(){ if (sess && sess.n){ log.push({d: sess.d, s: Math.round(sess.s), n: sess.n, r: sess.r}); melde({d: sess.d, s: Math.round(sess.s), n: sess.n, r: sess.r}); if (log.length > 400) log = log.slice(-400); store.set('log', log); } sess = null; }
 function backToSetup(){ saveSess(); $('quiz').classList.add('hide'); $('setup').classList.remove('hide'); renderUnits(); window.scrollTo(0, 0); }
 
 function show(){
