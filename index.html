@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>Vokabeln üben</title>
+<title>Englisch üben</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -73,14 +73,37 @@ td:first-child{font-weight:700;width:46%}
 .kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
 .ub{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 .ub .tr{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.ub .tr i{display:block;height:100%;background:var(--ok)}
-.ub .v{text-align:right;color:var(--mut);white-space:nowrap}
+.ub.gr{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3.6em;line-height:1.25}.ub .v{text-align:right;color:var(--mut);white-space:nowrap}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.tabs{display:flex;gap:8px;margin:0 0 4px}
+.tabs.hide{display:none}
+.tabs button{flex:1;min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#gunits label{align-items:flex-start;padding:5px 0}#gunits input{flex:none;margin:1px 0 0}
+.regel{font-size:16px}.regel p{margin:6px 0 8px}.regel s{color:var(--red)}
+#gregeln .regel{background:none;border-top:1px solid var(--line);border-radius:0;margin:0;padding:0 2px}
+.regel table{margin:8px 0}.regel td:first-child{width:auto}
+.ga{padding:16px 18px 20px}.ga .auf{color:var(--mut);font-size:15px;margin:0 0 10px}
+.ga .regel{background:var(--bg);margin-top:18px}
+.satz{font-size:21px;line-height:1.9;font-weight:700;margin:0 0 6px;overflow-wrap:anywhere}
+.satz .verb{color:var(--blue);font-weight:500}.satz .leer{display:inline-block;width:3.5em;border-bottom:3px solid var(--blue)}
+.gap{width:9.5em;max-width:100%;font:700 19px Nunito,sans-serif;padding:5px 9px;border-radius:9px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);margin:2px 1px}
+.gap:focus{outline:3px solid var(--blue)}.gap:disabled{opacity:1}
+.gut{border-color:var(--ok)!important;background:light-dark(#e3f5ea,#163524)!important;color:var(--ink)!important}.schlecht{border-color:var(--red)!important;background:light-dark(#fde7e6,#3a1918)!important;color:var(--ink)!important}
+.wahl{display:grid;gap:8px;margin-top:8px}
+.opt,.chip,.wo{border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 18px/1.3 Nunito,sans-serif;cursor:pointer;min-height:48px;padding:9px 14px;text-align:left}
+.chip{min-height:44px;padding:7px 12px}.linie,.vorrat{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.linie{min-height:64px;border-bottom:3px solid var(--blue);padding:8px 0;margin-bottom:14px}.linie .chip{background:var(--blue2)}.vorrat{min-height:48px}
+.fehler{display:flex;flex-wrap:wrap;gap:7px}.wo{min-height:44px;padding:5px 9px;font-size:20px}
+.opt:focus-visible,.chip:focus-visible,.wo:focus-visible,.btn:focus-visible,.tabs button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-color-scheme:dark){.satz .verb{color:#b9cde0}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
-<header><h1>Vokabeltrainer</h1><p>Englisch · Klasse 7 · Units 1–5</p></header>
+<header><h1>Englischtrainer</h1><p>Englisch · Klasse 7 · Units 1–5</p></header>
 <main>
+<div class="tabs" id="tabs"><button id="tabV" class="on">Vokabeln</button><button id="tabG">Grammatik</button></div>
 <section id="setup">
   <h2>1. Was willst du üben?</h2>
   <p class="hint">Tippe auf eine Unit, um alles zu wählen – oder hake nur einzelne Teile an.</p>
@@ -100,10 +123,31 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
   <p class="hint" id="count"></p>
   <p class="hint" id="weakinfo"></p>
 
-  <h2>Dein Fortschritt</h2>
-  <div class="stats" id="stats"></div>
+  <div id="statV"><div id="fortschritt"><h2>Dein Fortschritt</h2>
+  <div class="stats" id="stats"></div></div></div>
 
   <details id="list"><summary>Wörterliste ansehen</summary><div id="tbl"></div></details>
+</section>
+
+<section id="gsetup" class="hide">
+  <h2>1. Welche Grammatik willst du üben?</h2>
+  <p class="hint">Tippe auf eine Unit, um alle Themen zu wählen – oder hake nur einzelne an.</p>
+  <div class="units" id="gunits"></div>
+  <h2>2. Wie viele Aufgaben?</h2>
+  <div class="opts"><div class="seg" id="gamount"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div></div>
+  <button class="go" id="gstart">Los geht's</button>
+  <p class="hint" id="gcount"></p>
+  <details><summary>Regeln nachlesen</summary><div id="gregeln"></div></details>
+  <div id="statG"></div>
+</section>
+
+<section id="gquiz" class="hide">
+  <div class="card">
+    <div class="top"><span id="gwhere"></span><span id="gpos"></span></div>
+    <div class="bar"><i id="gprog" style="width:0"></i></div>
+    <div id="gbody"></div>
+  </div>
+  <div class="row"><button class="btn alt" id="gquit">Runde beenden</button></div>
 </section>
 
 <section id="quiz" class="hide">
@@ -684,6 +728,810 @@ const UNITS = Object.entries(RAW).map(([name, parts], ui) => ({
     words: txt.trim().split('\n').map(l => { const [en, de] = l.split('|'); return {en: en.trim(), de: de.trim(), unit: name, part: pn}; })
   }))
 }));
+// ====================== GRAMMATIK: Daten ======================
+// Aufgabentypen: L = Lücken {Lösung|Alternative}, W = Auswahl (erste Antwort ist richtig), B = Satz bauen (Teile mit /), F = Fehler finden [falsch>richtig]
+// Neue Kapitel einfach unten an THEMEN anhängen: u = Unit (0–4), k = Kapitel im Buch, s = Buchseite
+// Unregelmäßige Verben: infinitive|simple past|past participle|deutsch
+const IRR = `be|was/were|been|sein
+become|became|become|werden
+begin|began|begun|anfangen
+break|broke|broken|(zer)brechen
+bring|brought|brought|(mit)bringen
+build|built|built|bauen
+buy|bought|bought|kaufen
+catch|caught|caught|fangen
+choose|chose|chosen|auswählen
+come|came|come|kommen
+cut|cut|cut|schneiden
+do|did|done|tun, machen
+draw|drew|drawn|zeichnen
+drink|drank|drunk|trinken
+drive|drove|driven|(Auto) fahren
+eat|ate|eaten|essen
+fall|fell|fallen|fallen
+feel|felt|felt|(sich) fühlen
+find|found|found|finden
+fly|flew|flown|fliegen
+forget|forgot|forgotten|vergessen
+get|got|got/gotten|bekommen
+give|gave|given|geben
+go|went|gone|gehen
+have|had|had|haben
+hear|heard|heard|hören
+hit|hit|hit|schlagen
+hold|held|held|halten
+keep|kept|kept|behalten
+know|knew|known|wissen, kennen
+leave|left|left|verlassen, abfahren
+lose|lost|lost|verlieren
+make|made|made|machen, herstellen
+meet|met|met|(sich) treffen
+pay|paid|paid|bezahlen
+put|put|put|legen, stellen
+read|read|read|lesen
+ride|rode|ridden|reiten, (Rad) fahren
+ring|rang|rung|klingeln
+run|ran|run|rennen
+say|said|said|sagen
+see|saw|seen|sehen
+sell|sold|sold|verkaufen
+send|sent|sent|schicken
+sing|sang|sung|singen
+sit|sat|sat|sitzen
+sleep|slept|slept|schlafen
+speak|spoke|spoken|sprechen
+spend|spent|spent|ausgeben, verbringen
+stand|stood|stood|stehen
+swim|swam|swum|schwimmen
+take|took|taken|nehmen
+teach|taught|taught|unterrichten
+tell|told|told|erzählen
+think|thought|thought|denken
+throw|threw|thrown|werfen
+understand|understood|understood|verstehen
+wear|wore|worn|tragen (Kleidung)
+win|won|won|gewinnen
+write|wrote|written|schreiben`.split('\n').map(z => z.split('|'));
+
+// Verbgruppen für die endlosen Formen-Aufgaben
+const VP = ['play|football','watch|a film','write|an email','do|homework','read|a comic','clean|the kitchen','swim|in the lake','run|in the park','help|in the garden','talk|to the teacher','ride|a bike','draw|a picture','listen|to music','cook|dinner','wait|for the bus','sing|in the choir'];
+const VP2 = VP.concat(['buy|a new game','eat|pizza','drink|tea','visit|the museum','take|photos','make|a cake','meet|friends','forget|the tickets']);
+const ICH = ['I'], DU = ['you'], ER = ['he','she','my brother','Emma','our teacher'], WIR = ['we','they','my friends','Tom and Lucy','the kids'];
+const zufall = a => a[Math.floor(Math.random() * a.length)];
+const gross = s => s.charAt(0).toUpperCase() + s.slice(1);
+const ingForm = v => /ie$/.test(v) ? v.slice(0,-2) + 'ying' : /[^aeiou]e$/.test(v) && v !== 'be' ? v.slice(0,-1) + 'ing' : /^(run|swim|get|put|sit|shop|stop|plan|cut|hit|win|begin|forget|jog|chat)$/.test(v) ? v + v.slice(-1) + 'ing' : v + 'ing';
+const sForm = v => v === 'have' ? 'has' : /(s|sh|ch|x|o)$/.test(v) ? v + 'es' : /[^aeiou]y$/.test(v) ? v.slice(0,-1) + 'ies' : v + 's';
+const edForm = v => /e$/.test(v) ? v + 'd' : /[^aeiou]y$/.test(v) ? v.slice(0,-1) + 'ied' : /^(stop|plan|shop|jog|chat|drop)$/.test(v) ? v + v.slice(-1) + 'ed' : v + 'ed';
+const irr = v => IRR.find(x => x[0] === v);
+const pastForm = v => irr(v) ? irr(v)[1].replace(/\//g,'|') : edForm(v);
+const ppForm = v => irr(v) ? irr(v)[2].replace(/\//g,'|') : edForm(v);
+// Formen-Aufgabe würfeln: Zeitform × Person × Aussage/Verneinung/Frage
+function formAufgabe(zeit){
+  const art = zufall(['+','+','-','?']), p = zufall(['du','er','er','er','wir','wir'].concat(art === '?' ? [] : ['ich'])), s = zufall({ich:ICH, du:DU, er:ER, wir:WIR}[p]);
+  const er = p === 'er', be = p === 'ich' ? 'am' : er ? 'is' : 'are', was = p === 'ich' || er ? 'was' : 'were', hab = er ? 'has' : 'have';
+  const [v, rest] = zufall(/ing|prog/.test(zeit) ? VP : VP2).split('|');
+  const alt = (vor, f) => f.split('|').map(x => (vor ? vor + ' ' : '') + x).join('|');
+  const Z = {
+    sp:    {h:['', er ? sForm(v) : v], n:(er ? "doesn't " : "don't ") + v, q:[er ? 'does' : 'do', v], zt:zufall(['every weekend','every Friday','on Saturdays'])},
+    pprog: {h:['', be + ' ' + ingForm(v)], n:(p === 'ich' ? 'am not ' : be + "n't ") + ingForm(v), q:[be, ingForm(v)], zt:zufall(['right now','at the moment'])},
+    past:  {h:['', pastForm(v)], n:"didn't " + v, q:['did', v], zt:zufall(['yesterday','last Saturday','two days ago'])},
+    pastprog:{h:['', was + ' ' + ingForm(v)], n:was + "n't " + ingForm(v), q:[was, ingForm(v)], zt:zufall(['at 5 o’clock yesterday','at this time yesterday'])},
+    perf:  {h:['just ', alt(hab, ppForm(v))], n:alt(hab + "n't", ppForm(v)), q:[hab, ppForm(v)], zt:''},
+    perfprog:{h:['', hab + ' been ' + ingForm(v)], n:hab + "n't been " + ingForm(v), q:[hab, 'been ' + ingForm(v)], zt:zufall(['for an hour','since 3 o’clock'])},
+    pperf: {h:['', alt('had', ppForm(v))], n:alt("hadn't", ppForm(v)), q:['had', ppForm(v)], zt:'before lunch'},
+    going: {h:['', be + ' going to ' + v], n:(p === 'ich' ? 'am not' : be + "n't") + ' going to ' + v, q:[be, 'going to ' + v], zt:zufall(['tomorrow','next weekend'])},
+    will:  {h:['', 'will ' + v], n:"won't " + v, q:['will', v], zt:zufall(['tomorrow','next week'])}
+  }[zeit];
+  let satz, zt = Z.zt;
+  if (zeit === 'perf') zt = art === '-' ? 'yet' : art === '?' ? 'yet' : '';
+  const ende = (rest ? ' ' + rest : '') + (zt ? ' ' + zt : '');
+  if (art === '?') satz = `{${Z.q[0]}} ${s} {${Z.q[1]}} (${v})${ende}?`;
+  else if (art === '-') satz = `${gross(s)} {${Z.n}} (not ${v})${ende}.`;
+  else if (zeit === 'perf') satz = `${gross(s)} {${Z.h[1].split('|').map(x => x.replace(' ', ' just ')).join('|')}} (just ${v})${ende}.`;
+  else satz = `${gross(s)} {${Z.h[1]}} (${v})${ende}.`;
+  return ['L', satz, ''];
+}
+const verbAufgabe = n => { const x = zufall(IRR), g = s => '{' + s.replace(/\//g,'|') + '}';
+  const a1 = x[0] === 'be' ? '{was/were|was|were|was were}' : g(x[1]);
+  return n === 2 ? ['L', `${x[0]} → simple past: ${a1}`, `${x[0]} – <b>${x[1]}</b> – ${x[2]} = ${x[3]}`]
+                 : ['L', `${x[0]} (${x[3]}) – ${a1} – ${g(x[2])}`, `${x[0]} – <b>${x[1]}</b> – <b>${x[2]}</b>`]; };
+const FOR = ['a week','two hours','ages','a long time','five minutes','six months','three years','a few days','a while','half an hour','ten weeks'];
+const SINCE = ['2019','yesterday','Monday','last summer','8 o’clock','this morning','my last birthday','Christmas','I was six','we moved here','the end of the holidays','March'];
+
+const THEMEN = [
+// ---------------- Unit 1 ----------------
+{id:'sp', u:0, k:'1.1', s:168, n:'Simple present', auf:'Setze das Verb ins simple present.',
+ tipp:'Bei he/she/it kommt ein -s ans Verb. Verneinung und Fragen brauchst du mit do/does – dann steht das Verb im Infinitiv.',
+ regel:`<p><b>Wann?</b> Was regelmäßig (oder nie) passiert und was allgemein gilt.</p><p><b>Bildung:</b> I/you/we/they <i>play</i> · he/she/it <i>play<b>s</b></i></p><p><b>Verneinung:</b> don't / doesn't + Infinitiv – <i>He doesn't play.</i></p><p><b>Frage:</b> Do / Does + Person + Infinitiv – <i>Does he play?</i></p><p><b>Signalwörter:</b> always, usually, often, sometimes, never, every day, on Mondays</p>`,
+ gen:() => formAufgabe('sp'), a:[
+ ['L','My cousin {lives} (live) in a small village near Leeds.','cousin = he/she → Verb mit -s.'],
+ ['L','Nora {goes} (go) to dance class every Tuesday.','Nach -o wird -es angehängt: go → goes.'],
+ ['L','Our neighbours {have} (have) three cats.','neighbours = they → kein -s.'],
+ ['L','Grandpa {doesn\'t drink} (not drink) coffee in the evening.','Bei he/she/it: doesn\'t + Infinitiv (ohne -s).'],
+ ['L','We {don\'t eat} (not eat) meat at home.','Bei we: don\'t + Infinitiv.'],
+ ['L','My best friend always {carries} (carry) a football in his bag.','Konsonant + y wird zu -ies: carry → carries.'],
+ ['L','Dad {watches} (watch) the news every evening.','Nach -ch wird -es angehängt: watches.'],
+ ['L','{Do} you {speak} (speak) French? – No, I {don\'t}.','Frage mit do, Kurzantwort mit don\'t.'],
+ ['L','{Does} your sister {play} (play) the drums? – Yes, she {does}.','Das -s steckt schon in does, das Verb bleibt im Infinitiv.'],
+ ['L','Where {does} your uncle {work} (work)?','Fragewort + does + Person + Infinitiv.'],
+ ['L','What time {do} the shops {close} (close) on Saturdays?','the shops = they → do.'],
+ ['L','Water {boils} (boil) at 100 degrees.','Das gilt immer → simple present. Water = it → -s.'],
+ ['L','The museum {doesn\'t open} (not open) on Mondays.','The museum = it → doesn\'t + Infinitiv.'],
+ ['B','how often/do/you/go/swimming/?','Fragewort + do + Person + Infinitiv.'],
+ ['B','why/does/your brother/get up/so early/?','Fragewort + does + Person + Infinitiv.'],
+ ['B','my parents/never/watch/horror films/.','never steht direkt vor dem Vollverb.'],
+ ['F','My brother [don\'t>doesn\'t] like mushrooms.','My brother = he → doesn\'t.'],
+ ['F','Does Emma [plays>play] in the school band?','Nach does steht der Infinitiv ohne -s.'],
+ ['F','She always [forget>forgets] her keys.','she → Verb mit -s.'],
+ ['F','Where [do>does] your teacher live?','your teacher = he/she → does.']]},
+{id:'pprog', u:0, k:'1.2', s:168, n:'Present progressive', auf:'Setze das Verb ins present progressive.',
+ tipp:'Du brauchst zwei Teile: am/is/are und das Verb mit -ing.',
+ regel:`<p><b>Wann?</b> Was jemand gerade tut oder was gerade passiert.</p><p><b>Bildung:</b> am / is / are + Verb mit <b>-ing</b> – <i>She is reading.</i></p><p><b>Verneinung:</b> <i>She isn't reading.</i> · <b>Frage:</b> <i>Is she reading?</i></p><p><b>Schreibung:</b> stummes e fällt weg (make → making); nach kurzem betontem Vokal verdoppeln (swim → swimming)</p><p><b>Signalwörter:</b> now, right now, at the moment, just; auch: Look! Listen!</p>`,
+ gen:() => Math.random() < .65 ? formAufgabe('pprog') : (v => ['L', `Bilde die -ing-Form: ${v} → {${ingForm(v)}}`, 'Stummes e fällt weg; nach einem kurzen betonten Vokal wird der Konsonant verdoppelt.'])(zufall(['run','swim','make','write','sit','take','get','dance','stop','plan','shop','read','play','drive','cut','put','come','ride','win','lie'])), a:[
+ ['L','Be quiet, please. The baby {is sleeping} (sleep).','Es passiert gerade → is + -ing.'],
+ ['L','Look! Two squirrels {are climbing} (climb) up that tree.','Two squirrels = they → are.'],
+ ['L','I can\'t come now. I {am making} (make) pancakes.','Das stumme e fällt weg: make → making.'],
+ ['L','We {aren\'t winning|are not winning} (not win) at the moment. It\'s 0:3!','win → winning mit doppeltem n.'],
+ ['L','My sister {is putting} (put) on her shoes right now.','put → putting mit doppeltem t.'],
+ ['L','What {are} you {looking} (look) for? – My glasses.','Fragewort + are + Person + -ing.'],
+ ['L','{Is} Ben {using} (use) my laptop again?','Das stumme e fällt weg: use → using.'],
+ ['L','Listen! Somebody {is knocking} (knock) at the door.','Somebody wird wie he/she behandelt → is.'],
+ ['L','They {aren\'t talking} (not talk) to each other at the moment.','they → aren\'t + -ing.'],
+ ['L','Why {are} those people {running} (run)?','run → running mit doppeltem n.'],
+ ['L','I {am not joking} (not joke)! There\'s a fox in our garden.','Bei I: am not (I\'m not) + -ing.'],
+ ['B','what/are/the boys/doing/in the kitchen/?','Fragewort + are + Person + -ing.'],
+ ['B','is/your dad/working/today/?','In der Frage steht is vor der Person.'],
+ ['B','we/aren\'t/watching/TV/at the moment/.','Person + aren\'t + -ing.'],
+ ['F','Look, the dog is [swiming>swimming] in the river.','swim → swimming mit doppeltem m.'],
+ ['F','Mum can\'t talk. She [driving>is driving|\'s driving] the car.','Vor der -ing-Form fehlt is.'],
+ ['F','My friends [is>are] waiting outside.','My friends = they → are.'],
+ ['F','Tom is [writeing>writing] a song right now.','Das stumme e fällt weg: writing.']]},
+{id:'spvpp', u:0, k:'2.1', s:170, n:'Simple present oder progressive?', auf:'Simple present oder present progressive? Entscheide und setze ein.',
+ tipp:'Regelmäßig oder immer so → simple present. Gerade jetzt (oder nur vorübergehend) → am/is/are + -ing. Achte auf die Signalwörter.',
+ regel:`<p><b>Simple present:</b> Gewohnheiten und allgemeine Aussagen – <i>He plays tennis every Sunday.</i></p><p><b>Present progressive:</b> Handlungen, die gerade laufen – <i>He is playing tennis now.</i></p><p><b>Signalwörter simple present:</b> always, usually, often, sometimes, never, every …, on Saturdays</p><p><b>Signalwörter progressive:</b> now, right now, at the moment, just, today</p>`, a:[
+ ['L','Dad usually {takes} (take) the train, but today he {is driving} (drive).','usually → simple present; today (Ausnahme) → progressive.'],
+ ['L','Please turn the music down. I {am trying} (try) to read.','Gerade jetzt → progressive.'],
+ ['L','We {play} (play) hockey every Thursday.','every Thursday → simple present.'],
+ ['L','Where\'s Zoe? – She {is having} (have) a shower at the moment.','at the moment → progressive. „have a shower“ ist eine Tätigkeit.'],
+ ['L','My grandparents {go} (go) to Spain every winter.','every winter → simple present.'],
+ ['L','It often {rains} (rain) in Wales, but it {isn\'t raining} (not rain) now.','often → simple present; now → progressive.'],
+ ['L','{Do} you always {get up} (get up) so late?','always → simple present, Frage mit do.'],
+ ['L','Why {are} you {laughing} (laugh)? What\'s so funny?','Es passiert gerade → progressive.'],
+ ['L','Mr Hill {teaches} (teach) maths, but this week he {is helping} (help) in the library.','Sein Beruf → simple present; nur diese Woche → progressive.'],
+ ['L','Cats {sleep} (sleep) about 15 hours a day.','Allgemeine Tatsache → simple present.'],
+ ['L','Look! Our cat {is sleeping} (sleep) in your bag.','Look! → passiert gerade → progressive.'],
+ ['L','Jack {doesn\'t eat} (not eat) breakfast on school days.','on school days → regelmäßig → simple present.'],
+ ['W','Ella ___ to school every day.',['walks','is walking','walk'],'every day → simple present, she → -s.'],
+ ['W','Shh! The teacher ___ at us.',['is looking','looks','look'],'Es passiert gerade → progressive.'],
+ ['W','Welches Signalwort passt zum present progressive?',['at the moment','every day','usually','never'],'at the moment = im Moment, also gerade jetzt.'],
+ ['W','Welches Signalwort passt zum simple present?',['on Saturdays','right now','at the moment','Look!'],'on Saturdays = (immer) samstags.'],
+ ['F','Be quiet! I [talk>am talking|\'m talking] on the phone.','Es passiert gerade → progressive.'],
+ ['F','My aunt [is visiting>visits] us every summer.','every summer → regelmäßig → simple present.']]},
+{id:'state', u:0, k:'2.2', s:170, n:'State verbs (Zustandsverben)', auf:'Setze das Verb in der richtigen Form der Gegenwart ein.',
+ tipp:'Beschreibt das Verb einen Zustand (sein, haben, wissen, mögen, wollen)? Dann keine -ing-Form!',
+ regel:`<p>Verben, die <b>keine Tätigkeit</b>, sondern einen Zustand, Besitz, Wissen oder Mögen ausdrücken, stehen normalerweise im <b>simple present</b> – auch wenn es um jetzt geht.</p><p><b>Wichtige Zustandsverben:</b> be, have (besitzen), own, know, believe, like, love, want, need, understand</p><p><i>I know the answer.</i> (nicht: <s>I am knowing</s>)</p><p><b>Vorsicht:</b> Wenn have keine Besitz-Bedeutung hat, geht auch die Verlaufsform: <i>We're having lunch.</i></p>`, a:[
+ ['L','I {know} (know) the answer! It\'s Cardiff.','know ist ein Zustandsverb → simple present.'],
+ ['L','My uncle {owns} (own) two restaurants.','own = besitzen → simple present mit -s.'],
+ ['L','I\'m thirsty. I {want} (want) a glass of water.','want ist ein Zustandsverb → keine -ing-Form.'],
+ ['L','Sorry, I {don\'t understand} (not understand) this word.','understand ist ein Zustandsverb → don\'t + Infinitiv.'],
+ ['L','Mia {has} (have) a new skateboard. She {is riding} (ride) it right now.','have = besitzen → simple present; ride ist eine Tätigkeit → progressive.'],
+ ['L','{Do} you {believe} (believe) me now?','believe ist ein Zustandsverb – trotz now kein progressive.'],
+ ['L','Max {is playing} (play) outside because he {loves} (love) the snow.','play = Tätigkeit → progressive; love = Gefühl → simple present.'],
+ ['L','We {are waiting} (wait) for the bus, but we {don\'t have} (not have) any tickets.','wait = Tätigkeit; have = besitzen → simple present.'],
+ ['L','The soup {is} (be) hot. I {need} (need) a spoon.','be und need sind Zustandsverben.'],
+ ['W','Welcher Satz ist richtig?',['I know your sister.','I am knowing your sister.','I knowing your sister.'],'know ist ein Zustandsverb.'],
+ ['W','Welcher Satz ist richtig?',['He wants a new phone.','He is wanting a new phone.','He want a new phone.'],'want ist ein Zustandsverb; he → -s.'],
+ ['W','Welches Verb ist ein Zustandsverb?',['believe','run','write','cook'],'believe = glauben ist keine Tätigkeit.'],
+ ['W','Welches Verb ist kein Zustandsverb?',['dance','own','know','want'],'dance = tanzen ist eine Tätigkeit.'],
+ ['W','In welchem Satz ist die -ing-Form richtig?',['We are having lunch.','We are having a dog.','We are having blue eyes.'],'have lunch = essen (Tätigkeit). Bei Besitz: We have a dog.'],
+ ['F','I [am liking>like] your new jacket.','like ist ein Zustandsverb → simple present.'],
+ ['F','She [is having>has] two brothers.','have = haben/besitzen → simple present.'],
+ ['F','[Are you knowing>Do you know] that girl over there?','know ist ein Zustandsverb → Frage mit do.']]},
+{id:'past', u:0, k:'3.1', s:172, n:'Simple past', auf:'Setze das Verb ins simple past.',
+ tipp:'Regelmäßig: -ed. Unregelmäßig: die 2. Form. Verneinung und Fragen mit did – dann steht das Verb im Infinitiv. Ausnahme: be (was/were).',
+ regel:`<p><b>Wann?</b> Wenn du von Vergangenem erzählst: Es passierte zu einem bestimmten Zeitpunkt und ist vorbei. Auch für Handlungen nacheinander.</p><p><b>Bildung:</b> regelmäßig mit <b>-ed</b> (<i>talked</i>), unregelmäßig mit der 2. Form (<i>go → went</i>)</p><p><b>Verneinung:</b> didn't + Infinitiv – <i>He didn't go.</i> · <b>Frage:</b> Did + Person + Infinitiv – <i>Did he go?</i></p><p><b>be:</b> I/he/she/it <i>was</i>, you/we/they <i>were</i>; Verneinung <i>wasn't / weren't</i>, Fragen ohne did</p><p><b>Signalwörter:</b> yesterday, last week, two days ago, in 2015</p><p><b>Achtung:</b> Die 3. Form (gone, done, been) steht nie allein im simple past!</p>`,
+ gen:() => Math.random() < .5 ? formAufgabe('past') : verbAufgabe(2), a:[
+ ['L','We {came} (come) home very late last night.','come ist unregelmäßig: come – came – come.'],
+ ['L','Last summer we {went} (go) to the Lake District.','go – went – gone. Im simple past steht die 2. Form.'],
+ ['L','My aunt {gave} (give) me 20 pounds for my birthday.','give – gave – given.'],
+ ['L','The film {wasn\'t} (not be) very good.','be: was/were, verneint wasn\'t/weren\'t – ohne did.'],
+ ['L','The other kids {were} (be) tired after the trip.','The kids = they → were.'],
+ ['L','They {spent} (spend) the whole day at the beach.','spend – spent – spent.'],
+ ['L','I {didn\'t take} (not take) any photos yesterday.','didn\'t + Infinitiv (take, nicht took).'],
+ ['L','We {didn\'t go} (not go) swimming because it was too cold.','didn\'t + Infinitiv (go, nicht went).'],
+ ['L','She {opened} (open) the box and {found} (find) an old map.','Handlungen nacheinander → simple past. find – found – found.'],
+ ['L','Emily {drank} (drink) a big glass of lemonade.','drink – drank – drunk.'],
+ ['L','{Did} you {have} (have) a good time in Dublin?','Did + Person + Infinitiv.'],
+ ['L','Where {did} Sam {buy} (buy) those shoes?','Fragewort + did + Person + Infinitiv.'],
+ ['L','{Was} (be) the weather nice in Scotland?','Bei be keine Frage mit did: Was the weather …?'],
+ ['L','Where {were} (be) you at lunchtime?','Bei be keine Frage mit did: Where were you …?'],
+ ['L','Dad {stopped} (stop) the car and {asked} (ask) for help.','stop → stopped mit doppeltem p.'],
+ ['B','what/did/you/do/last weekend/?','Fragewort + did + Person + Infinitiv.'],
+ ['B','how/did/they/get/to the airport/?','Fragewort + did + Person + Infinitiv.'],
+ ['B','we/didn\'t/see/any dolphins/.','Person + didn\'t + Infinitiv.'],
+ ['F','Did you [saw>see] the match last night?','Nach did steht der Infinitiv.'],
+ ['F','Yesterday we [been>were] at the zoo.','been ist die 3. Form. Simple past von be bei we: were.'],
+ ['F','He didn\'t [went>go] to school on Friday.','Nach didn\'t steht der Infinitiv.'],
+ ['F','I [gived>gave] her the address an hour ago.','give ist unregelmäßig: give – gave – given.']]},
+{id:'irr', u:0, k:'3.1 / 5.1', s:172, n:'Unregelmäßige Verben (3 Formen)', auf:'Ergänze die 2. Form (simple past) und die 3. Form (past participle).',
+ tipp:'Sprich dir die Reihe laut vor, zum Beispiel: go – went – gone.',
+ regel:() => `<p>Die 2. Form brauchst du für das simple past, die 3. Form nach have/has und had.</p><table><tr class="sec"><td>Infinitiv</td><td>2. Form</td><td>3. Form</td><td>deutsch</td></tr>${IRR.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}</table>`,
+ gen:() => verbAufgabe(3), a:[]},
+{id:'pastprog', u:0, k:'3.2', s:172, n:'Past progressive', auf:'Setze das Verb ins past progressive.',
+ tipp:'Du brauchst was oder were und das Verb mit -ing.',
+ regel:`<p><b>Wann?</b> Was zu einem Zeitpunkt in der Vergangenheit gerade im Gange war.</p><p><b>Bildung:</b> was / were + <b>-ing</b> – <i>I was reading. They were reading.</i></p><p><b>Verneinung:</b> <i>wasn't / weren't reading</i> · <b>Frage:</b> <i>Was he reading? Were you reading?</i></p><p><b>was</b> bei I/he/she/it · <b>were</b> bei you/we/they</p>`,
+ gen:() => formAufgabe('pastprog'), a:[
+ ['L','At nine o\'clock last night I {was doing} (do) my homework.','I → was + -ing.'],
+ ['L','My parents {were painting} (paint) the kitchen all morning yesterday.','My parents = they → were.'],
+ ['L','At 11 am Lucy and I {were baking} (bake) a cake.','Lucy and I = we → were; bake → baking.'],
+ ['L','We {weren\'t listening} (not listen), so we didn\'t hear the question.','we → weren\'t + -ing.'],
+ ['L','Jake {wasn\'t running} (not run). He {was riding} (ride) his bike.','run → running; ride → riding.'],
+ ['L','What {were} you {doing} (do) at this time yesterday?','Fragewort + were + Person + -ing.'],
+ ['L','{Was} your brother {sleeping} (sleep) at ten o\'clock?','your brother = he → Was.'],
+ ['L','Why {was} Holly {crying} (cry) after the match?','Holly = she → was.'],
+ ['L','The sun {was shining} (shine) and the birds {were singing} (sing).','The sun = it → was; the birds = they → were.'],
+ ['L','I {was lying} (lie) on the sofa at that moment.','lie → lying.'],
+ ['B','where/were/you/going/in such a hurry/?','Fragewort + were + Person + -ing.'],
+ ['B','he/wasn\'t/wearing/a helmet/.','Person + wasn\'t + -ing.'],
+ ['B','was/it/snowing/in the mountains/?','In der Frage steht was vor der Person.'],
+ ['F','They [was>were] waiting in front of the cinema.','they → were.'],
+ ['F','At 8 o\'clock I was [have>having] breakfast.','Nach was steht hier die -ing-Form.'],
+ ['F','[Did>Were] you sleeping when I phoned?','Mit -ing-Form: Were you sleeping?']]},
+{id:'pastvs', u:0, k:'4.1', s:174, n:'Simple past oder past progressive?', auf:'Simple past oder past progressive? Entscheide und setze ein.',
+ tipp:'Was lief gerade? → was/were + -ing. Was passierte dann plötzlich (neue Handlung)? → simple past.',
+ regel:`<p><b>Past progressive:</b> Das war gerade im Gange (der Hintergrund).</p><p><b>Simple past:</b> Das passierte dann (neue, abgeschlossene Handlung).</p><p><i>We <b>were having</b> dinner when the phone <b>rang</b>.</i><br>Wir aßen gerade, als das Telefon klingelte.</p><p><b>while</b> + meist past progressive · <b>when</b> + meist simple past</p>`, a:[
+ ['L','We {were having} (have) dinner when the lights {went} (go) out.','Das Essen lief gerade; dann ging das Licht aus.'],
+ ['L','While I {was walking} (walk) to school, I {found} (find) a wallet.','while → es lief gerade; das Finden ist die neue Handlung.'],
+ ['L','Anna {was climbing} (climb) a tree when she {fell} (fall).','Das Klettern lief; dann fiel sie. fall – fell – fallen.'],
+ ['L','The teacher {came} (come) in while we {were throwing} (throw) paper planes.','while → es lief gerade; das Hereinkommen ist neu.'],
+ ['L','Dad {was cooking} (cook) when he {burnt|burned} (burn) his hand.','Das Kochen lief; dann verbrannte er sich.'],
+ ['L','I {was sleeping} (sleep) when the alarm {rang} (ring).','ring – rang – rung.'],
+ ['L','They {were playing} (play) outside when it {started} (start) to rain.','Das Spielen lief; dann fing der Regen an.'],
+ ['L','She {broke} (break) her arm while she {was skiing} (ski).','ski → skiing; break – broke – broken.'],
+ ['L','First he {locked} (lock) the door, then he {left} (leave) the house.','Nacheinander (first … then) → beide im simple past.'],
+ ['L','What {were} you {doing} (do) when the accident {happened} (happen)?','Was lief gerade? → past progressive; der Unfall ist neu.'],
+ ['L','While Mum {was driving} (drive), my sister {saw} (see) a deer.','Das Fahren lief; dann sah sie das Reh.'],
+ ['L','Tim {dropped} (drop) his phone while he {was running} (run) for the bus.','drop → dropped; run → running.'],
+ ['W','I ___ a film when you phoned.',['was watching','watched','were watching'],'Der Film lief gerade, als du anriefst.'],
+ ['W','When I got home, I ___ my bag on the floor and went upstairs.',['dropped','was dropping','dropping'],'Handlungen nacheinander → simple past.'],
+ ['W','Was bedeutet: „We were leaving when he arrived“?',['Wir gingen gerade, als er ankam.','Wir gingen, nachdem er angekommen war.','Wir waren schon weg, als er ankam.'],'were leaving = wir waren gerade dabei zu gehen.'],
+ ['F','I was reading when I [was hearing>heard] a strange noise.','Das Geräusch ist die neue Handlung → simple past.'],
+ ['F','While we [waited>were waiting] for the train, it began to snow.','Das Warten war gerade im Gange → past progressive.']]},
+// ---------------- Unit 2 ----------------
+{id:'going', u:1, k:'8.1', s:182, n:'going to-future', auf:'Setze das Verb ins going to-future.',
+ tipp:'am/is/are + going to + Infinitiv.',
+ regel:`<p><b>Wann?</b> Für Pläne und Absichten: „Ich habe vor …“</p><p><b>Bildung:</b> am / is / are + <b>going to</b> + Infinitiv – <i>We are going to move.</i></p><p><b>Verneinung:</b> <i>We aren't going to move.</i> · <b>Frage:</b> <i>Are you going to move?</i></p>`,
+ gen:() => formAufgabe('going'), a:[
+ ['L','I\'ve saved enough money. I {am going to buy} (buy) a new bike.','Ein Plan → am going to + Infinitiv.'],
+ ['L','Leah {is going to visit} (visit) her cousins next weekend.','Leah = she → is going to.'],
+ ['L','We {aren\'t going to stay} (not stay) at a hotel. We have a tent.','we → aren\'t going to.'],
+ ['L','My brothers {are going to build} (build) a tree house.','My brothers = they → are going to.'],
+ ['L','I {am not going to tell} (not tell) anybody your secret.','I → am not (I\'m not) going to.'],
+ ['L','What {are} you {going to do} (do) in the holidays?','Fragewort + are + Person + going to + Infinitiv.'],
+ ['L','{Is} Adam {going to join} (join) the football club?','Adam = he → Is.'],
+ ['L','Where {is} your sister {going to study} (study)?','your sister = she → is.'],
+ ['L','Dad has bought some paint. He {is going to paint} (paint) my room.','Er hat es vor → is going to.'],
+ ['B','when/are/you/going to/clean/your room/?','Fragewort + are + Person + going to + Infinitiv.'],
+ ['B','she/isn\'t/going to/come/to the party/.','Person + isn\'t + going to + Infinitiv.'],
+ ['F','We [going>are going|\'re going] to watch the match tonight.','Es fehlt are vor going to.'],
+ ['F','He is going to [plays>play] chess with Grandpa.','Nach going to steht der Infinitiv.'],
+ ['F','[Do>Are] you going to help me later?','Die Frage beginnt mit Are, nicht mit Do.']]},
+{id:'will', u:1, k:'8.2', s:182, n:'will-future', auf:'Setze das Verb ins will-future.',
+ tipp:'will + Infinitiv, verneint won\'t + Infinitiv – bei allen Personen gleich.',
+ regel:`<p><b>Wann?</b> Vorhersagen und Vermutungen (oft mit <i>I think, I'm sure, maybe, probably</i>) sowie spontane Angebote und Versprechen.</p><p><b>Bildung:</b> will ('ll) + Infinitiv – <i>It will be sunny.</i></p><p><b>Verneinung:</b> won't + Infinitiv · <b>Frage:</b> <i>Will it rain?</i></p><p><b>Achtung:</b> Im Deutschen steht oft das Präsens: „Ich glaube, er kommt bald.“ → <i>I think he <b>will come</b> soon.</i></p>`,
+ gen:() => formAufgabe('will'), a:[
+ ['L','I think it {will snow} (snow) tonight.','Vermutung mit I think → will.'],
+ ['L','Don\'t worry. You {will pass} (pass) the test.','Vorhersage → will + Infinitiv.'],
+ ['L','I promise I {won\'t be} (not be) late again.','Versprechen; verneint: won\'t.'],
+ ['L','That bag looks heavy. I {will carry} (carry) it for you.','Spontanes Angebot → will.'],
+ ['L','Maybe our team {will win} (win) next time.','maybe → Vermutung → will.'],
+ ['L','She probably {won\'t like} (not like) this music.','probably → Vermutung → won\'t.'],
+ ['L','When {will} the next bus {arrive} (arrive)?','Fragewort + will + Person + Infinitiv.'],
+ ['L','{Will} there {be} (be) food at the party?','Will there be …? = Wird es … geben?'],
+ ['L','I\'m sure they {will find} (find) your cat soon.','I\'m sure → Vermutung → will.'],
+ ['L','You forgot your pen? I {will give} (give) you mine.','Spontanes Angebot → will.'],
+ ['B','I/don\'t think/he/will/come/tomorrow/.','Im Englischen wird think verneint: I don\'t think he will …'],
+ ['B','what/will/the weather/be/like/tomorrow/?','Fragewort + will + Person/Sache + Infinitiv.'],
+ ['W','Ich glaube, Ann kommt bald.',['I think Ann will come soon.','I think Ann comes soon.','I think Ann came soon.'],'Vermutung über die Zukunft → im Englischen will.'],
+ ['F','I\'m sure she will [helps>help] you.','Nach will steht der Infinitiv.'],
+ ['F','It [willn\'t>won\'t|will not] rain this afternoon.','Die Kurzform von will not ist won\'t.']]},
+{id:'fut', u:1, k:'8', s:182, n:'going to oder will?', auf:'going to oder will?',
+ tipp:'Steht der Plan schon fest? → going to. Vermutung, spontanes Angebot oder Versprechen? → will.',
+ regel:`<p><b>going to:</b> Der Plan steht schon fest. <i>We're going to fly to Rome in May.</i></p><p><b>will:</b> Vermutung, Vorhersage, spontanes Angebot, Versprechen. <i>I think it will rain. – I'll help you!</i></p>`, a:[
+ ['W','Oh no, you\'ve dropped your books! Wait, I ___ you.',['will help','am going to help'],'Spontanes Angebot → will.'],
+ ['W','We have already bought the tickets. We ___ the castle on Sunday.',['are going to visit','will visit'],'Der Plan steht schon fest → going to.'],
+ ['W','I don\'t think Leo ___ the race. He\'s too slow.',['will win','is going to win'],'Vermutung mit I don\'t think → will.'],
+ ['W','Why have you got that big box? – I ___ my old toys.',['am going to sell','will sell'],'Das hat jemand schon geplant → going to.'],
+ ['W','I promise I ___ you every day.',['will text','am going to text'],'Versprechen → will.'],
+ ['W','Maybe people ___ on Mars one day.',['will live','are going to live'],'maybe → Vermutung → will.'],
+ ['W','Mum has a plan: she ___ Spanish next year.',['is going to learn','will learn'],'Plan/Absicht → going to.'],
+ ['W','The phone is ringing! – OK, I ___ it.',['will answer','am going to answer'],'Spontan entschieden → will.'],
+ ['W','My cousins have packed their bags. They ___ with us for a week.',['are going to stay','will stay'],'Der Plan steht fest → going to.'],
+ ['W','Wofür benutzt du going to?',['für feste Pläne','für spontane Angebote','für Versprechen'],'going to = „Ich habe vor …“'],
+ ['W','Wofür benutzt du will?',['für Vermutungen','für Gewohnheiten','für Vergangenes'],'Oft mit I think, maybe, probably.']]},
+{id:'if1', u:1, k:'9', s:184, n:'Conditional sentences 1', auf:'Bedingungssatz Typ 1: Setze die Verben richtig ein.',
+ tipp:'Im if-Satz steht das simple present, im Hauptsatz will/won\'t + Infinitiv.',
+ regel:`<p><b>„Was ist, wenn …“</b> – Die Bedingung kann gut eintreten.</p><p><b>if-Satz:</b> simple present · <b>Hauptsatz:</b> will / won't + Infinitiv</p><p><i>If it <b>rains</b>, we <b>'ll stay</b> at home.</i></p><p>Im Hauptsatz gehen auch can, must, should, could + Infinitiv oder ein Befehl: <i>If you're tired, go to bed.</i></p><p><b>Komma</b> nur, wenn der if-Satz vorne steht. <b>Nie will im if-Satz!</b></p>`, a:[
+ ['L','If you {don\'t hurry} (not hurry), we {will miss} (miss) the train.','if-Satz: simple present; Hauptsatz: will.'],
+ ['L','If the weather {is} (be) nice, we {will go} (go) to the beach.','if-Satz: is; Hauptsatz: will go.'],
+ ['L','Mum {will be} (be) angry if you {break} (break) that vase.','Der if-Satz steht hinten – die Regel bleibt gleich.'],
+ ['L','If Ben {phones} (phone), I {will tell} (tell) him the news.','Ben = he → phones im if-Satz.'],
+ ['L','You {won\'t get} (not get) better if you {don\'t train} (not train).','Hauptsatz: won\'t; if-Satz: don\'t.'],
+ ['L','If she {has} (have) time, she {will help} (help) us.','she → has; Hauptsatz: will help.'],
+ ['L','What {will} you {do} (do) if it {rains} (rain) tomorrow?','Frage im Hauptsatz mit will; if-Satz: rains.'],
+ ['L','If we {leave} (leave) now, we {won\'t be} (not be) late.','if-Satz: leave; Hauptsatz: won\'t be.'],
+ ['L','If Lisa {doesn\'t come} (not come), the party {will be} (be) boring.','Lisa = she → doesn\'t come.'],
+ ['L','The dog {will follow} (follow) you if you {give} (give) it a biscuit.','Hauptsatz: will; if-Satz: simple present.'],
+ ['W','If you feel ill, you ___ see a doctor.',['should','would have','will to'],'Im Hauptsatz kann auch should + Infinitiv stehen.'],
+ ['W','If you see Tom, ___ him to call me.',['tell','will tell','telling'],'Im Hauptsatz kann auch ein Befehl stehen.'],
+ ['W','Was steht im if-Satz vom Typ 1?',['simple present','will-future','simple past'],'if + simple present, Hauptsatz mit will.'],
+ ['B','what/will/you/say/if/she/asks/you/?','Hauptsatz als Frage, dann der if-Satz.'],
+ ['B','how/will/we/get home/if/we/miss/the last bus/?','Hauptsatz als Frage, dann der if-Satz.'],
+ ['F','If it [will rain>rains], we\'ll take an umbrella.','Im if-Satz steht kein will.'],
+ ['F','If you eat all that chocolate, you [feel>will feel|\'ll feel] sick tonight.','Im Hauptsatz steht will + Infinitiv.'],
+ ['F','I\'ll wait for you if you [don\'t will be>aren\'t|are not] late.','Im if-Satz steht das simple present von be.']]},
+{id:'if2', u:1, k:'10', s:186, n:'Conditional sentences 2', auf:'Bedingungssatz Typ 2: Setze die Verben richtig ein.',
+ tipp:'Im if-Satz steht das simple past, im Hauptsatz would/wouldn\'t + Infinitiv.',
+ regel:`<p><b>„Was wäre, wenn …“</b> – Du stellst dir etwas vor, das eher unwahrscheinlich oder unmöglich ist.</p><p><b>if-Satz:</b> simple past · <b>Hauptsatz:</b> would ('d) / wouldn't + Infinitiv</p><p><i>If I <b>had</b> a million pounds, I <b>would buy</b> an island.</i></p><p>Im Hauptsatz gehen auch could oder might + Infinitiv.</p><p>Bei be steht im if-Satz oft <b>were</b> für alle Personen: <i>If I were you …</i> (was geht auch)</p><p><b>Nie would im if-Satz!</b></p>`, a:[
+ ['L','If I {had} (have) wings, I {would fly} (fly) to school.','if-Satz: simple past; Hauptsatz: would.'],
+ ['L','If I {were|was} (be) you, I {would say} (say) sorry.','If I were you = Wenn ich du wäre.'],
+ ['L','If we {lived} (live) by the sea, we {would swim} (swim) every day.','if-Satz: lived; Hauptsatz: would swim.'],
+ ['L','What {would} you {do} (do) if you {won} (win) a lot of money?','win – won – won; Frage mit would.'],
+ ['L','If Noah {knew} (know) the answer, he {would tell} (tell) us.','know – knew – known.'],
+ ['L','She {would be} (be) happier if she {had} (have) more free time.','Der if-Satz steht hinten – die Regel bleibt gleich.'],
+ ['L','If cats {could} (can) talk, they {would complain} (complain) all day.','Simple past von can: could.'],
+ ['L','If I {found} (find) a purse, I {would take} (take) it to the police.','find – found – found.'],
+ ['L','I {wouldn\'t go} (not go) in there if I {were|was} (be) you.','Verneint: wouldn\'t + Infinitiv.'],
+ ['L','If he {didn\'t play} (not play) so many games, he {would sleep} (sleep) more.','if-Satz verneint: didn\'t + Infinitiv.'],
+ ['L','If you {met} (meet) a film star, what {would} you {ask} (ask)?','meet – met – met.'],
+ ['L','If there {were|was} (be) no homework, everybody {would be} (be) happy.','were oder was; Hauptsatz: would be.'],
+ ['W','If I ___ more time, I would learn the guitar.',['had','would have','have'],'Im if-Satz steht das simple past, nie would.'],
+ ['W','Welcher Satz drückt etwas Unwahrscheinliches aus?',['If I met a ghost, I would scream.','If I meet Tom, I will say hello.','If I am late, I will run.'],'simple past + would = Typ 2.'],
+ ['W','Wenn ich du wäre, würde ich gehen.',['If I were you, I would go.','If I would be you, I would go.','If I am you, I will go.'],'were im if-Satz, would im Hauptsatz.'],
+ ['B','where/would/you/live/if/you/could/choose/?','Hauptsatz als Frage mit would, dann der if-Satz.'],
+ ['F','If I [would have>had] a dog, I would call him Rocky.','Im if-Satz steht kein would.'],
+ ['F','If she asked me, I [will help>would help|\'d help] her.','if + simple past → Hauptsatz mit would.']]},
+// ---------------- Unit 3 ----------------
+{id:'perf', u:2, k:'5.1', s:176, n:'Present perfect', auf:'Setze das Verb ins present perfect.',
+ tipp:'have/has + 3. Form des Verbs (past participle).',
+ regel:`<p><b>Wann?</b> Etwas ist (irgendwann) passiert – der genaue Zeitpunkt ist unwichtig. Oft ist das Ergebnis jetzt wichtig.</p><p><b>Bildung:</b> have / has + 3. Form – <i>I have finished. She has gone.</i></p><p><b>Verneinung:</b> <i>haven't / hasn't</i> · <b>Frage:</b> <i>Have you seen it?</i></p><p><b>Signalwörter:</b> just, already, often, never, ever, not … yet, before</p>`,
+ gen:() => formAufgabe('perf'), a:[
+ ['L','I {have lost} (lose) my key. I can\'t open the door.','Ergebnis jetzt wichtig. lose – lost – lost.'],
+ ['L','Maya {has written} (write) three postcards already.','she → has; write – wrote – written.'],
+ ['L','We {have never been} (never be) to Scotland.','never steht zwischen have und der 3. Form.'],
+ ['L','Dad {hasn\'t finished} (not finish) his work yet.','he → hasn\'t + 3. Form.'],
+ ['L','They {haven\'t eaten} (not eat) anything yet.','eat – ate – eaten.'],
+ ['L','{Have} you ever {ridden} (ride) a horse?','ride – rode – ridden.'],
+ ['L','{Has} your sister {taken} (take) the dog out yet?','take – took – taken.'],
+ ['L','Somebody {has broken} (break) the window!','Somebody → has; break – broke – broken.'],
+ ['L','I {have just spoken} (just speak) to your teacher.','just steht zwischen have und der 3. Form.'],
+ ['L','One of my friends {has met} (meet) a famous footballer.','One of … → Einzahl → has.'],
+ ['L','Nobody {has answered} (answer) my message yet.','Nobody → has.'],
+ ['L','The children {have drunk} (drink) all the milk.','drink – drank – drunk.'],
+ ['B','have/you/done/your homework/yet/?','Have + Person + 3. Form; yet steht am Ende.'],
+ ['B','we/have/already/seen/this film/.','already steht zwischen have und der 3. Form.'],
+ ['W','Welches Signalwort passt zum present perfect?',['yet','yesterday','last week','two days ago'],'Die anderen nennen einen Zeitpunkt → simple past.'],
+ ['F','She has [went>gone] to the shops.','Nach has steht die 3. Form: go – went – gone.'],
+ ['F','My brother [have>has] bought a new helmet.','My brother = he → has.'],
+ ['F','Have you [wrote>written] the email yet?','Nach have steht die 3. Form: write – wrote – written.']]},
+{id:'perfvs', u:2, k:'5.2', s:176, n:'Present perfect oder simple past?', auf:'Present perfect oder simple past? Entscheide und setze ein.',
+ tipp:'Gibt es eine Zeitangabe wie yesterday, last …, … ago? → simple past. Sonst (just, yet, ever, never) → have/has + 3. Form.',
+ regel:`<p><b>Simple past:</b> Du sagst oder fragst, <b>wann</b> etwas geschah – <i>I saw him yesterday.</i></p><p><b>Present perfect:</b> Du sagst oder fragst, <b>dass/ob</b> etwas (irgendwann) geschehen ist – <i>I've seen him before.</i></p><p><b>Simple past:</b> yesterday, last year, an hour ago, in 2012, When …?</p><p><b>Present perfect:</b> just, already, ever, never, yet, so far</p>`, a:[
+ ['L','I {saw} (see) that film last Friday.','last Friday → Zeitpunkt → simple past.'],
+ ['L','I {have never seen} (never see) a whale.','Kein Zeitpunkt, never → present perfect.'],
+ ['L','Emma {went} (go) to Dublin two years ago.','two years ago → simple past.'],
+ ['L','{Have} you ever {tried} (try) haggis?','ever → present perfect.'],
+ ['L','When {did} you {get} (get) your first phone?','When …? fragt nach dem Zeitpunkt → simple past.'],
+ ['L','We {haven\'t packed} (not pack) our bags yet.','not … yet → present perfect.'],
+ ['L','Jamie {has just scored} (just score) a goal!','just → present perfect.'],
+ ['L','My grandpa {was} (be) born in 1950.','in 1950 → simple past.'],
+ ['L','{Have} you {found} (find) your ticket yet? – Yes, I {found} (find) it a minute ago.','yet → present perfect; a minute ago → simple past.'],
+ ['L','She {has read} (read) five books so far. She {read} (read) the last one yesterday.','so far → present perfect; yesterday → simple past.'],
+ ['L','They {didn\'t come} (not come) to training last week.','last week → simple past.'],
+ ['W','I ___ my leg in 2023.',['broke','have broken','has broken'],'in 2023 → simple past.'],
+ ['W','Look, Dad ___ a cake! It\'s still warm.',['has made','have made','makes'],'Das Ergebnis ist jetzt zu sehen → present perfect.'],
+ ['W','Was passt nicht zum present perfect?',['last night','just','never','yet'],'last night ist ein Zeitpunkt → simple past.'],
+ ['F','We [have visited>visited] London last summer.','last summer → simple past.'],
+ ['F','[Did>Have] you ever been to Liverpool?','ever + 3. Form → Have you ever been …?'],
+ ['F','I [have bought>bought] this shirt three days ago.','three days ago → simple past.']]},
+{id:'statepp', u:2, k:'5.3', s:176, n:'State verbs mit for und since', auf:'Setze das Verb ins present perfect (Zustandsverb, einfache Form).',
+ tipp:'Der Zustand begann früher und dauert noch an: have/has + 3. Form, keine -ing-Form.',
+ regel:`<p>Ein Zustand begann in der Vergangenheit und gilt <b>immer noch</b>: present perfect + <b>for/since</b>. Im Deutschen steht hier das Präsens mit „seit“.</p><p><i>I <b>have known</b> her <b>for</b> years.</i> – Ich kenne sie seit Jahren.</p><p>Zustandsverben (be, have, own, know, believe, like, love, want) stehen <b>nicht</b> in der Verlaufsform.</p><p><b>since</b> + Zeitpunkt · <b>for</b> + Zeitraum</p>`, a:[
+ ['L','I {have known} (know) Luke since primary school.','know – knew – known; seit der Grundschule bis heute.'],
+ ['L','We {have had} (have) our dog for six years.','have – had – had.'],
+ ['L','Grandma {has been} (be) ill since Sunday.','be – was/were – been.'],
+ ['L','My uncle {has owned} (own) this shop for ten years.','he → has owned.'],
+ ['L','Ella {has wanted} (want) a horse since she was four.','she → has wanted.'],
+ ['L','They {have been} (be) best friends for a long time.','they → have been.'],
+ ['L','I {have loved} (love) this band since their first song.','Zustandsverb → einfache Form.'],
+ ['L','How long {have} you {had} (have) that jacket?','Die Frage How long …? mit present perfect.'],
+ ['L','How long {has} Mr Reed {been} (be) your teacher?','Mr Reed = he → has.'],
+ ['L','He {hasn\'t liked} (not like) fish since the holiday in Spain.','he → hasn\'t + 3. Form.'],
+ ['W','Ich kenne ihn seit zwei Jahren.',['I have known him for two years.','I know him since two years.','I have been knowing him for two years.'],'present perfect, einfache Form, for + Zeitraum.'],
+ ['W','Wir sind seit Montag hier.',['We have been here since Monday.','We are here since Monday.','We were here for Monday.'],'present perfect + since + Zeitpunkt.'],
+ ['F','I [am>have been|\'ve been] in this class since August.','Seit August bis heute → present perfect.'],
+ ['F','She has had a cold [since>for] three days.','three days = Zeitraum → for.'],
+ ['F','I have [been knowing>known] her for ages.','know ist ein Zustandsverb → keine Verlaufsform.']]},
+{id:'forsince', u:2, k:'5.3 / 6.1', s:178, n:'for oder since?', auf:'for oder since?',
+ tipp:'', regel:`<p>Beides heißt auf Deutsch „seit“:</p><p><b>since</b> + Zeitpunkt (Wann fing es an?) – <i>since Monday, since 2012, since I was born</i></p><p><b>for</b> + Zeitraum (Wie lange schon?) – <i>for five minutes, for years, for a long time</i></p>`,
+ gen:() => { const f = Math.random() < .5, x = zufall(f ? FOR : SINCE); return ['W', `___ ${x}`, f ? ['for','since'] : ['since','for'], f ? `„${x}“ ist ein Zeitraum (wie lange?) → for.` : `„${x}“ ist ein Zeitpunkt (ab wann?) → since.`]; }, a:[
+ ['W','We\'ve been waiting ___ half past two.',['since','for'],'half past two = Zeitpunkt → since.'],
+ ['W','She\'s been learning Spanish ___ two years.',['for','since'],'two years = Zeitraum → for.'],
+ ['W','It has been raining ___ we got up.',['since','for'],'we got up = Zeitpunkt → since.'],
+ ['W','I haven\'t seen him ___ weeks.',['for','since'],'weeks = Zeitraum → for.'],
+ ['W','They\'ve lived here ___ their wedding.',['since','for'],'their wedding = Zeitpunkt → since.']]},
+{id:'perfprog', u:2, k:'6.1', s:178, n:'Present perfect progressive', auf:'Setze das Verb ins present perfect progressive.',
+ tipp:'have/has + been + Verb mit -ing.',
+ regel:`<p><b>Wann?</b> Eine Handlung begann in der Vergangenheit und dauert <b>bis jetzt</b> an. Im Deutschen steht meist das Präsens mit „(schon) seit“.</p><p><b>Bildung:</b> have / has + <b>been</b> + -ing – <i>We have been waiting for 20 minutes.</i></p><p><b>Verneinung:</b> <i>hasn't been waiting</i> · <b>Frage:</b> <i>How long have you been waiting?</i></p><p><b>since</b> + Zeitpunkt · <b>for</b> + Zeitraum</p>`,
+ gen:() => formAufgabe('perfprog'), a:[
+ ['L','I {have been learning} (learn) English for three years.','have + been + -ing.'],
+ ['L','It {has been raining} (rain) since this morning.','it → has been raining.'],
+ ['L','They {have been playing} (play) cards for two hours.','they → have been playing.'],
+ ['L','My sister {has been talking} (talk) on the phone since six o\'clock.','she → has been talking.'],
+ ['L','We {have been living} (live) in this flat since 2020.','live → living ohne e.'],
+ ['L','The TV {hasn\'t been working} (not work) for days.','it → hasn\'t been working.'],
+ ['L','You {haven\'t been sleeping} (not sleep) enough lately.','you → haven\'t been sleeping.'],
+ ['L','How long {have} you {been waiting} (wait)?','How long + have + Person + been + -ing.'],
+ ['L','How long {has} Mr Evans {been teaching} (teach) at your school?','Mr Evans = he → has.'],
+ ['L','Ben {has been saving} (save) money since his birthday.','save → saving ohne e.'],
+ ['B','how long/has/she/been/doing/judo/?','How long + has + Person + been + -ing.'],
+ ['B','we/have/been/walking/for/hours/.','have + been + -ing, dann for + Zeitraum.'],
+ ['W','Wir warten seit einer Stunde.',['We have been waiting for an hour.','We are waiting since an hour.','We wait for an hour.'],'present perfect progressive + for + Zeitraum.'],
+ ['F','I [am learning>have been learning|\'ve been learning] the piano since I was eight.','Seit damals bis heute → present perfect progressive.'],
+ ['F','He has [be>been] working in the garden all day.','have/has + been + -ing.'],
+ ['F','We have been waiting [since>for] ten minutes.','ten minutes = Zeitraum → for.']]},
+{id:'perfpp', u:2, k:'6.2', s:178, n:'Present perfect oder perfect progressive?', auf:'Einfache Form oder Verlaufsform des present perfect?',
+ tipp:'Ergebnis oder Anzahl (how many, how much)? → have/has + 3. Form. Dauer (how long)? → have/has been + -ing.',
+ regel:`<p><b>Present perfect:</b> Das <b>Ergebnis</b> zählt – <i>I've written six letters.</i> (How many? How much?)</p><p><b>Present perfect progressive:</b> Die <b>Dauer</b> zählt – <i>I've been writing letters since breakfast.</i> (How long?)</p>`, a:[
+ ['L','How many pages {have} you {read} (read)?','how many → Ergebnis → einfache Form.'],
+ ['L','How long {have} you {been reading} (read)?','how long → Dauer → Verlaufsform.'],
+ ['L','Kate {has been baking} (bake) all morning. She {has made} (make) 40 biscuits.','all morning → Dauer; 40 biscuits → Ergebnis.'],
+ ['L','How much money {has} he {saved} (save) so far?','how much → Ergebnis → einfache Form.'],
+ ['L','How long {has} he {been saving} (save) his pocket money?','how long → Dauer → Verlaufsform.'],
+ ['L','I can\'t play. I {have hurt} (hurt) my knee.','Das Ergebnis zählt: Das Knie ist verletzt. hurt – hurt – hurt.'],
+ ['L','The boys {have been painting} (paint) the fence for three hours.','for three hours → Dauer → Verlaufsform.'],
+ ['L','We {have visited} (visit) four castles so far.','four castles → Anzahl → einfache Form.'],
+ ['L','How many goals {has} your team {scored} (score) this season?','how many → Ergebnis → einfache Form.'],
+ ['L','Your eyes are red! How long {have} you {been playing} (play) that game?','how long → Dauer → Verlaufsform.'],
+ ['W','She ___ three emails today.',['has written','has been writing'],'three emails → Anzahl → einfache Form.'],
+ ['W','Dad ___ the car for two hours.',['has been washing','has washed'],'for two hours → Dauer → Verlaufsform.'],
+ ['W','Welche Frage passt zur Verlaufsform?',['How long …?','How many …?','How much …?'],'How long fragt nach der Dauer.'],
+ ['F','I have [been breaking>broken] my pencil. Can I borrow yours?','Das Ergebnis zählt → einfache Form: broken.'],
+ ['F','How many photos have you [been taking>taken]?','how many → Ergebnis → taken.']]},
+// ---------------- Unit 4 ----------------
+{id:'pperf', u:3, k:'7', s:180, n:'Past perfect', auf:'Past perfect oder simple past? Was zuerst passierte, steht im past perfect.',
+ tipp:'Was passierte zuerst? → had + 3. Form. Was passierte danach? → simple past.',
+ regel:`<p><b>Wann?</b> Etwas war schon passiert, <b>bevor</b> in der Vergangenheit etwas anderes geschah (Plusquamperfekt).</p><p><b>Bildung:</b> had ('d) + 3. Form – bei allen Personen, egal ob deutsch „hatte“ oder „war“: <i>She had gone.</i> – Sie war gegangen.</p><p><b>Verneinung:</b> hadn't + 3. Form · <b>Frage:</b> Had + Person + 3. Form</p><p><i>The film <b>had started</b> when we <b>arrived</b>.</i></p><p>Bei <b>after</b> und <b>before</b> ist die Reihenfolge schon klar, da geht auch das simple past.</p>`,
+ gen:() => formAufgabe('pperf'), a:[
+ ['L','When we got to the station, the train {had already left} (already leave).','Der Zug war zuerst weg. leave – left – left.'],
+ ['L','I was hungry because I {hadn\'t had} (not have) breakfast.','Das fehlende Frühstück kam vorher. have – had – had.'],
+ ['L','Mia was sad because her best friend {had moved} (move) to Wales.','Der Umzug war vorher → past perfect.'],
+ ['L','The street was wet because it {had rained|had been raining} (rain) in the night.','Der Regen war vorher → past perfect.'],
+ ['L','Tom couldn\'t pay because he {had forgotten} (forget) his money.','forget – forgot – forgotten.'],
+ ['L','I knew the story because I {had read} (read) the book before.','read – read – read.'],
+ ['L','We were excited because we {had never flown} (never fly) before.','fly – flew – flown; never steht nach had.'],
+ ['L','When Mum came home, we {had already cooked} (already cook) dinner.','Das Kochen war schon fertig → past perfect.'],
+ ['L','After Jake had done his homework, he {went} (go) out.','Das passierte danach → simple past.'],
+ ['L','She {was} (be) angry because I {had broken} (break) her phone.','Erst ging es kaputt (past perfect), dann war sie wütend (simple past).'],
+ ['L','{Had} you {seen} (see) him before you met him at the party?','Frage: Had + Person + 3. Form.'],
+ ['L','He {didn\'t recognise|didn\'t recognize} (not recognise) me because I {had cut} (cut) my hair.','Das Haareschneiden war zuerst → past perfect.'],
+ ['W','Meine Mutter war schon ins Bett gegangen, als ich nach Hause kam.',['My mother had gone to bed when I came home.','My mother went to bed when I came home.','My mother was gone to bed when I came home.'],'Sie war schon vorher im Bett → had gone.'],
+ ['W','„The film had started when we sat down.“ – Was passierte zuerst?',['Der Film begann.','Wir setzten uns.','Beides gleichzeitig.'],'past perfect = das passierte zuerst.'],
+ ['W','„The film started when we sat down.“ – Was passierte zuerst?',['Wir setzten uns.','Der Film war schon lange gelaufen.','Der Film war schon vorbei.'],'Zweimal simple past: Wir setzten uns, dann begann der Film.'],
+ ['B','the shop/had/already/closed/when/we/arrived/.','Was zuerst war, steht mit had + 3. Form.'],
+ ['F','She [was>had] gone home before I could say goodbye.','Das past perfect wird immer mit had gebildet.'],
+ ['F','I was sure I had [saw>seen] her before.','Nach had steht die 3. Form: see – saw – seen.'],
+ ['F','He felt ill because he [has eaten>had eaten|\'d eaten] too much.','Vorvergangenheit → had + 3. Form.']]}
+];
+// ---------------- Kapitel 11–20 (nach Units einsortiert über u) ----------------
+const TAG_S = [['She','she',1],['Your brother','he',1],['Emma','she',1],['You','you',0],['Your parents','they',0],['We','we',0],['The twins','they',0]];
+const TAG_P = [['be','is','are','late'],['be','was','were','at home yesterday'],['can','can','can','swim'],['have','has','have','already eaten'],['will','will','will','be there tomorrow'],['should','should','should','go now']];
+function tagAufgabe(){
+  const [S, pr, sg] = zufall(TAG_S), p = zufall(TAG_P), x = sg ? p[1] : p[2], nt = {can:"can't", will:"won't"}[x] || x + "n't", neg = Math.random() < .5;
+  return ['L', `${S} ${neg ? nt : x} ${p[3]}, {${neg ? x : nt} ${pr}}?`, neg ? 'Aussage verneint → Frageanhängsel bejaht.' : 'Aussage bejaht → Frageanhängsel verneint.'];
+}
+const PASS = [['the windows',1,'clean'],['our classroom',0,'clean'],['the letters',1,'write'],['this song',0,'sing'],['the cars',1,'wash'],['the bread',0,'make'],['the tickets',1,'sell'],['the dog',0,'feed'],['the homework',0,'check'],['the flowers',1,'water'],['the bins',1,'empty'],['the room',0,'paint']];
+function passivAufgabe(){
+  const [S, pl, v] = zufall(PASS), past = Math.random() < .5, pp = v === 'feed' ? 'fed' : ppForm(v), be = past ? (pl ? 'were' : 'was') : (pl ? 'are' : 'is'), z = past ? zufall(['yesterday','last week','two days ago']) : zufall(['every day','every week']), art = zufall(['+','+','-','?']);
+  const e = `${past ? 'Vergangenheit: was/were' : 'Gegenwart: am/is/are'} + 3. Form.`;
+  return ['L', art === '?' ? `{${be}} ${S} {${pp}} (${v}) ${z}?` : `${gross(S)} {${be}${art === '-' ? "n't" : ''} ${pp}} (${art === '-' ? 'not ' : ''}${v}) ${z}.`, e];
+}
+const PRON = [['I','me','my','mine','myself','ich'],['you','you','your','yours','yourself','du'],['he','him','his','his','himself','er'],['she','her','her','hers','herself','sie, Einzahl'],['we','us','our','ours','ourselves','wir'],['they','them','their','theirs','themselves','sie, Mehrzahl']];
+const ZAEHL = ['apples','friends','photos','bottles','books','eggs','tourists','songs','coins'], UNZ = ['milk','money','time','sugar','information','water','homework','bread','luggage'];
+THEMEN.push(
+{id:'tags', u:0, k:'17', s:200, n:'Question tags (Frageanhängsel)', auf:'Ergänze das passende Frageanhängsel.',
+ tipp:'Aussage bejaht → Anhängsel verneint und umgekehrt. Hilfsverb übernehmen; ohne Hilfsverb nimmst du don\'t/doesn\'t/didn\'t. Am Ende steht ein Personalpronomen.',
+ regel:`<p>„…, nicht wahr?“ / „…, oder?“ heißt im Englischen: <b>Hilfsverb + Personalpronomen</b>.</p><p>Aussage <b>bejaht</b> → Anhängsel <b>verneint</b>: <i>She is nice, isn't she?</i></p><p>Aussage <b>verneint</b> → Anhängsel <b>bejaht</b>: <i>He can't swim, can he?</i></p><p><b>Kein Hilfsverb</b> im Satz? Dann don't / doesn't / didn't: <i>You live here, don't you?</i></p>`,
+ gen:tagAufgabe, a:[
+ ['L','It\'s cold today, {isn\'t it}?','It is … → isn\'t it?'],
+ ['L','You like pizza, {don\'t you}?','Kein Hilfsverb, simple present → don\'t you?'],
+ ['L','Your dad works in a bank, {doesn\'t he}?','Kein Hilfsverb, he → doesn\'t he?'],
+ ['L','They won the match, {didn\'t they}?','Kein Hilfsverb, simple past → didn\'t they?'],
+ ['L','Mia doesn\'t eat fish, {does she}?','Verneint → does she?'],
+ ['L','You didn\'t tell him, {did you}?','Verneint, simple past → did you?'],
+ ['L','These shoes aren\'t yours, {are they}?','These shoes = they; verneint → are they?'],
+ ['L','The film was great, {wasn\'t it}?','The film = it; bejaht → wasn\'t it?'],
+ ['L','We can take the bus, {can\'t we}?','bejaht → can\'t we?'],
+ ['L','Ben has got a sister, {hasn\'t he}?','has got → hasn\'t he?'],
+ ['L','Your parents weren\'t angry, {were they}?','Your parents = they; verneint → were they?'],
+ ['L','Lucy left early, {didn\'t she}?','left = simple past ohne Hilfsverb → didn\'t she?'],
+ ['W','You\'ve been here before, ___',['haven\'t you?','don\'t you?','have you?','aren\'t you?'],'You\'ve = You have → haven\'t you?'],
+ ['W','The twins live next door, ___',['don\'t they?','aren\'t they?','do they?','doesn\'t it?'],'Kein Hilfsverb, they → don\'t they?'],
+ ['F','She isn\'t ill, [isn\'t>is] she?','Aussage verneint → Anhängsel bejaht.'],
+ ['F','Tom plays the guitar, [isn\'t>doesn\'t] he?','plays = Vollverb → doesn\'t he?']]},
+{id:'pron', u:1, k:'18.1', s:202, n:'Personalpronomen', auf:'Setze das richtige Personalpronomen ein.',
+ tipp:'Wer tut etwas? → I, you, he, she, it, we, they. Wen oder wem? (auch nach to, with, for) → me, you, him, her, it, us, them.',
+ regel:`<p>Sie ersetzen ein Nomen.</p><table><tr class="sec"><td>Subjekt (wer?)</td><td>Objekt (wen/wem?)</td></tr>${PRON.slice(0,4).map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')}<tr><td>it</td><td>it</td></tr>${PRON.slice(4).map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')}</table><p>Nach Präpositionen (to, with, for, at …) steht die <b>Objektform</b>: <i>with them, for us</i></p>`, a:[
+ ['L','Sophie and I are in the same class. {We} often study together.','Sophie und ich = wir → we.'],
+ ['L','Where are Tim and Rosie? I can\'t see {them}.','Wen? → Objektform: them.'],
+ ['L','My uncle lives in Cardiff. We visit {him} every year.','Wen besuchen wir? → him.'],
+ ['L','Can you help {me}? I can\'t open this bottle.','Wem? → me.'],
+ ['L','That\'s Mrs Cook. {She} teaches music.','Wer? → She.'],
+ ['L','I\'ve lost my ticket. Have you seen {it}?','my ticket = it.'],
+ ['L','Grandma is coming today. I\'ve baked a cake for {her}.','Nach for steht die Objektform: her.'],
+ ['L','We\'re going to the park. Do you want to come with {us}?','Nach with steht die Objektform: us.'],
+ ['L','Mr and Mrs Shaw bought a boat, but {they} sold {it} again last year.','Mr and Mrs Shaw = they; a boat = it.'],
+ ['L','Leo borrowed my bike, but {he} never gave {it} back to {me}.','Leo = he; my bike = it; nach to: me.'],
+ ['L','I told you my secret, so why won\'t you tell {me} yours?','Wem? → me.'],
+ ['L','When you see Clara, can you give this book to {her}?','Nach to steht die Objektform: her.'],
+ ['W','Jack and ___ went fishing.',['I','me','my'],'Wer ging angeln? → Subjekt → I.'],
+ ['W','Everybody wants to play with ___.',['them','they','their'],'Nach with steht die Objektform.'],
+ ['F','I like Anna, but [her>she] doesn\'t like me.','Wer mag mich nicht? → Subjekt → she.'],
+ ['F','Dad phoned [we>us] from the airport.','Wen rief er an? → us.']]},
+{id:'poss', u:1, k:'18.2', s:202, n:'my oder mine? (Possessivformen)', auf:'Setze die richtige Possessivform ein.',
+ tipp:'Steht danach ein Nomen? → my, your, his, her, our, their. Steht es allein? → mine, yours, his, hers, ours, theirs.',
+ regel:`<p><b>Vor einem Nomen:</b> my, your, his, her, our, their – <i>This is <b>my</b> bag.</i></p><p><b>Allein, ohne Nomen:</b> mine, yours, his, hers, ours, theirs – <i>This bag is <b>mine</b>.</i></p><table><tr class="sec"><td>wer?</td><td>vor Nomen</td><td>allein</td></tr>${PRON.map(p => `<tr><td>${p[0]}</td><td>${p[2]}</td><td>${p[3]}</td></tr>`).join('')}</table><p>Nicht verwechseln: <i>they</i> (sie), <i>them</i> (ihnen/sie), <i>their</i> (ihr …), <i>theirs</i> (ihres)</p>`,
+ gen:() => { const p = zufall(PRON); return ['L', `${p[0]} (${p[5]}): vor dem Nomen {${p[2]}} – allein {${p[3]}}`, `${p[0]} – ${p[1]} – <b>${p[2]}</b> – <b>${p[3]}</b>`]; }, a:[
+ ['L','I\'ve got my ticket. Have you got {yours}?','Ohne Nomen (dein Ticket) → yours.'],
+ ['L','We live in a small house. {Our} garden is tiny too.','Vor dem Nomen garden → our.'],
+ ['L','These gloves belong to Emma. They\'re {hers}.','Ohne Nomen → hers.'],
+ ['L','The Millers are looking for {their} dog.','The Millers = they; vor dem Nomen → their.'],
+ ['L','That isn\'t Dad\'s coat. {His} coat is blue.','Vor dem Nomen coat → his.'],
+ ['L','Is this your phone? – No, {mine} is black.','Ohne Nomen (mein Handy) → mine.'],
+ ['L','That big blue tent is {ours}. We bought it last year.','Ohne Nomen → ours.'],
+ ['L','The boys have lost {their} keys. Maybe these are {theirs}.','their + Nomen; allein: theirs.'],
+ ['L','Excuse me, is this {your} bag? – No, {mine} is over there.','your + Nomen; allein: mine.'],
+ ['L','Zoe has left {her} umbrella here. – Are you sure it\'s {hers}?','her + Nomen; allein: hers.'],
+ ['W','These seats are ___.',['ours','our','us'],'Kein Nomen dahinter → ours.'],
+ ['W','I hope they don\'t miss ___ train.',['their','them','theirs'],'Vor dem Nomen train → their.'],
+ ['W','My bike is old, but ___ is new.',['hers','her','she'],'Kein Nomen dahinter → hers.'],
+ ['F','Is this cap [your>yours]?','Kein Nomen dahinter → yours.'],
+ ['F','This is [mine>my] seat, not yours.','Vor dem Nomen seat → my.'],
+ ['F','The twins painted [them>their] room green.','Vor dem Nomen room → their.']]},
+{id:'one', u:1, k:'18.3', s:202, n:'one und ones', auf:'Setze one oder ones ein.',
+ tipp:'Ersetzt du ein Nomen in der Einzahl → one, in der Mehrzahl → ones.',
+ regel:`<p><b>one / ones</b> ersetzt ein zählbares Nomen, das du nicht wiederholen willst.</p><p>Einzahl: <i>I'd like a red pen and a blue <b>one</b>.</i></p><p>Mehrzahl: <i>My old shoes are too small. I need new <b>ones</b>.</i></p><p>Steht ein Adjektiv davor, brauchst du in der Einzahl <b>a</b>: <i>a nice one</i>. Oft auch nach this, another, which und Superlativen.</p><p>Nicht bei unzählbaren Nomen (milk, money)!</p>`, a:[
+ ['L','These trainers are dirty. Put on your clean {ones}.','trainers = Mehrzahl → ones.'],
+ ['L','I don\'t like this jacket. Can I try that black {one}?','jacket = Einzahl → one.'],
+ ['L','Which photos do you like best? – The {ones} from Scotland.','photos = Mehrzahl → ones.'],
+ ['L','My ice cream was so good. I want another {one}!','Nach another: one.'],
+ ['L','There are three buses. Which {one} goes to the castle?','goes → Einzahl → one.'],
+ ['L','These apples are sour, but the red {ones} are sweet.','apples = Mehrzahl → ones.'],
+ ['L','Have you got a pen? – Sorry, I haven\'t got {one}.','a pen = Einzahl → one (ohne a).'],
+ ['L','I bought some postcards – the cheapest {ones} in the shop.','postcards = Mehrzahl → ones.'],
+ ['L','Our old car was slow. This {one} is much faster.','car = Einzahl → one.'],
+ ['W','Can I borrow a pencil? – Yes, here\'s ___.',['a short one','short one','a short ones'],'Mit Adjektiv in der Einzahl brauchst du a.'],
+ ['W','Bei welchem Nomen kannst du one nicht benutzen?',['milk','book','cat','ticket'],'milk ist nicht zählbar.'],
+ ['W','Those cakes look great. I\'ll take the two small ___.',['ones','one','one\'s'],'two → Mehrzahl → ones.'],
+ ['F','I like the green socks more than the blue [one>ones].','socks = Mehrzahl → ones.']]},
+{id:'quant', u:1, k:'20', s:206, n:'much, many, a few, a little …', auf:'Wähle die passende Mengenangabe.',
+ tipp:'Kann man es zählen (one, two, three …)? → many, several, a few. Nicht zählbar (milk, time, money)? → much, a little.',
+ regel:`<p><b>Zählbar (Mehrzahl):</b> many (viele), several (mehrere), a few (ein paar) – <i>many friends</i></p><p><b>Nicht zählbar:</b> much (viel), a little (ein bisschen) – <i>much time</i></p><p><b>Beides:</b> some, a lot of / lots of</p><p>In Verneinungen und Fragen meist much/many, in bejahten Sätzen eher a lot of.</p><p><b>Vorsicht:</b> <i>a few</i> = ein paar, aber <i>few</i> = wenige; <i>a little</i> = ein bisschen, aber <i>little</i> = wenig</p>`,
+ gen:() => { const z = Math.random() < .5, x = zufall(z ? ZAEHL : UNZ), a = Math.random() < .5, e = z ? `${x} kann man zählen.` : `${x} kann man nicht zählen.`;
+   return a ? ['W', `How ___ ${x} …?`, z ? ['many','much'] : ['much','many'], e + (z ? ' → many' : ' → much')] : ['W', `„ein bisschen“ oder „ein paar“: a ___ ${x}`, z ? ['few','little'] : ['little','few'], e + (z ? ' → a few' : ' → a little')]; }, a:[
+ ['W','We don\'t have ___ time. The bus leaves in two minutes.',['much','many','a few'],'time ist nicht zählbar → much.'],
+ ['W','There are ___ castles in Wales.',['a lot of','much','a little'],'castles ist zählbar; bejahter Satz → a lot of.'],
+ ['W','Can I have ___ sugar in my tea, please?',['a little','a few','many'],'sugar ist nicht zählbar → a little.'],
+ ['W','I\'ve got ___ questions. It won\'t take long.',['a few','a little','much'],'questions ist zählbar → a few.'],
+ ['W','How ___ brothers and sisters have you got?',['many','much','little'],'zählbar → many.'],
+ ['W','How ___ is that T-shirt?',['much','many','few'],'Frage nach dem Preis: How much …?'],
+ ['W','She has been to Ireland ___ times.',['several','much','a little'],'times (Male) ist zählbar → several.'],
+ ['W','There was ___ bread left, so we couldn\'t make sandwiches.',['little','a little','few'],'little = wenig, fast nichts. bread ist nicht zählbar.'],
+ ['W','___ people came to the concert, so the band was sad.',['Few','A few','Little'],'few = wenige, nicht viele.'],
+ ['W','Dad gave me ___ money for an ice cream.',['a little','a few','several'],'money ist nicht zählbar; a little = etwas.'],
+ ['W','Welche Angabe passt zu zählbaren und nicht zählbaren Nomen?',['a lot of','many','much','several'],'a lot of cheese / a lot of friends – beides geht.'],
+ ['F','We need [a few>a little|some] water for the plants.','water ist nicht zählbar → a little.'],
+ ['F','How [much>many] eggs do you need for the cake?','eggs kann man zählen → many.'],
+ ['F','I don\'t have [many>much] homework today.','homework ist nicht zählbar → much.']]},
+{id:'wort', u:2, k:'15.1', s:196, n:'Wortstellung', auf:'Bringe die Teile in die richtige Reihenfolge.',
+ tipp:'Subjekt – Verb – Objekt! Auch nach because, when und if. Nichts zwischen Hilfsverb und Vollverb schieben (außer always, never …).',
+ regel:`<p>Im Englischen gilt: <b>S – V – O</b> (Subjekt – Verb – Objekt), auch im Nebensatz.</p><p><i>We can eat the cake later.</i> – nicht: <s>We can the cake later eat.</s></p><p><i>I'm late because I missed the bus.</i> – nicht: <s>because I the bus missed</s></p><p>Auch nach einer Zeitangabe am Anfang bleibt es so: <i>On Mondays <b>I have</b> judo.</i></p>`, a:[
+ ['B','we/can/play/the game/later/.','can + play stehen zusammen, dann das Objekt.'],
+ ['B','I/was/late/because/I/missed/the bus/.','Auch nach because: S – V – O.'],
+ ['B','on Mondays/I/have/piano lessons/.','Nach der Zeitangabe bleibt S – V – O.',['I/have/piano lessons/on Mondays']],
+ ['B','my sister/wants to/learn/Italian/.','Subjekt – Verb – Objekt.'],
+ ['B','she/can\'t/come/because/she/has to/help/her dad/.','Auch nach because: S – V – O.'],
+ ['B','in winter/my grandpa/feeds/the birds/.','Nach der Zeitangabe bleibt S – V – O.',['my grandpa/feeds/the birds/in winter']],
+ ['B','when/it/rains/,/we/watch/films/.','Auch im Nebensatz mit when: S – V.'],
+ ['B','have/you/ever/read/this book/?','have + Person + ever + 3. Form + Objekt.'],
+ ['B','Ben/always/forgets/his lunch/.','always steht vor dem Vollverb.'],
+ ['W','Ich kann dich nicht hören.',['I can\'t hear you.','I can\'t you hear.','I you can\'t hear.'],'can\'t + hear, dann das Objekt.'],
+ ['W','Er ist müde, weil er schlecht geschlafen hat.',['He\'s tired because he slept badly.','He\'s tired because he badly slept has.','He\'s tired because slept he badly.'],'Nach because: S – V.'],
+ ['W','Morgens nehme ich den Bus.',['In the mornings I take the bus.','In the mornings take I the bus.','In the mornings I the bus take.'],'Nach der Zeitangabe bleibt S – V – O.'],
+ ['W','Welcher Satz ist richtig?',['We made a cake for Mum\'s birthday.','We made for Mum\'s birthday a cake.','We for Mum\'s birthday made a cake.'],'Das Objekt steht direkt nach dem Verb.'],
+ ['W','Welcher Satz ist richtig?',['Yesterday we saw a rainbow.','Yesterday saw we a rainbow.','Yesterday we a rainbow saw.'],'Nach Yesterday bleibt S – V – O.']]},
+{id:'grund', u:2, k:'15.2', s:196, n:'Grund und Folge (because, as, so …)', auf:'Verbinde die Sätze richtig.',
+ tipp:'Grund → because (Mitte) oder As (Anfang). Folge → so, that\'s why, as a result.',
+ regel:`<p><b>Grund:</b> because steht meist in der Mitte, <b>As</b> am Anfang (mit Komma).</p><p><i>I stayed in bed <b>because</b> I was ill. · <b>As</b> I was ill, I stayed in bed.</i></p><p><b>Folge:</b> <b>so</b> (nach dem Hauptsatz), <b>that's why</b>, <b>as a result</b> – in der Mitte mit <b>and</b>.</p><p><i>I was ill, <b>so</b> I stayed in bed. · I was ill. <b>That's why</b> I stayed in bed.</i></p>`, a:[
+ ['W','Nora was tired, ___ she went to bed early.',['so','because','as'],'Das frühe Schlafengehen ist die Folge → so.'],
+ ['W','We went inside ___ it started to rain.',['because','so','that\'s why'],'Der Regen ist der Grund → because.'],
+ ['W','___ it was Sunday, all the shops were closed.',['As','So','That\'s why'],'Grund am Satzanfang → As.'],
+ ['W','I forgot my lunch. ___ I was so hungry.',['That\'s why','Because','As'],'Folge am Satzanfang → That\'s why.'],
+ ['W','Our goalkeeper was ill, ___ we lost the game.',['and as a result','because','as'],'Die Niederlage ist die Folge.'],
+ ['W','Dad can\'t drive today ___ he has broken his arm.',['because','so','as a result'],'Der gebrochene Arm ist der Grund → because.'],
+ ['W','The museum was expensive, ___ we didn\'t go in.',['so','because','as'],'Nicht hineingehen ist die Folge → so.'],
+ ['W','___ she loves animals, she wants to be a vet.',['As','So','As a result'],'Grund am Satzanfang → As.'],
+ ['W','Was leitet because ein?',['einen Grund','eine Folge','eine Bedingung'],'because = weil.'],
+ ['W','Was leitet as a result ein?',['eine Folge','einen Grund','eine Frage'],'as a result = infolgedessen.'],
+ ['B','we/stayed/at home/because/it/was/cold/.','Auch nach because: S – V.'],
+ ['B','as/I/was/late/,/I/took/a taxi/.','As + Nebensatz, Komma, dann der Hauptsatz.'],
+ ['B','the bus/was/full/,/so/we/walked/.','so steht nach dem Hauptsatz.'],
+ ['F','I was thirsty, [because>so] I bought some water.','Das Kaufen ist die Folge → so.'],
+ ['F','Emma is happy [so>because] she got a new bike.','Das Fahrrad ist der Grund → because.']]},
+{id:'rel', u:2, k:'16.1', s:198, n:'Relativsätze: who, which, that', auf:'Setze das passende Relativpronomen ein.',
+ tipp:'Personen → who. Dinge und Tiere → which. that geht bei beidem.',
+ regel:`<p>Relativsätze erklären genauer, wen oder was du meinst.</p><p><b>who</b> – nur für Personen: <i>a girl who can sing</i></p><p><b>which</b> – nur für Dinge und Tiere: <i>a bus which has no roof</i></p><p><b>that</b> – für beides</p>`, a:[
+ ['L','A nurse is a person {who|that} works in a hospital.','Person → who (oder that).'],
+ ['L','A tent is a thing {which|that} you can sleep in.','Ding → which (oder that).'],
+ ['L','The man {who|that} lives next door has five cats.','Person → who (oder that).'],
+ ['L','This is the train {which|that} goes to Liverpool.','Ding → which (oder that).'],
+ ['L','I know a girl {who|that} speaks four languages.','Person → who (oder that).'],
+ ['L','Penguins are birds {which|that} can\'t fly.','Tiere → which (oder that).'],
+ ['L','The people {who|that} work here are really friendly.','Personen → who (oder that).'],
+ ['L','Where\'s the cheese {which|that} was in the fridge?','Ding → which (oder that).'],
+ ['W','A guide is someone ___ shows you around.',['who','which'],'Person → who.'],
+ ['W','She wants a bag ___ has lots of pockets.',['which','who'],'Ding → which.'],
+ ['W','Welches Relativpronomen passt immer?',['that','who','which'],'that geht für Personen und Dinge.'],
+ ['W','Wofür steht which?',['für Dinge und Tiere','nur für Personen','für Orte und Personen'],'Für Personen nimmst du who.'],
+ ['B','the boy/who/won/the race/is/my cousin/.','who steht direkt hinter the boy.'],
+ ['F','The teacher [which>who|that] helped me is called Mr Ray.','teacher = Person → who.'],
+ ['F','I\'ve got a dog [who>which|that] can open doors.','Nach der Regel im Buch: Tiere → which.']]},
+{id:'contact', u:2, k:'16.2', s:198, n:'Contact clauses (ohne who/which/that)', auf:'Relativpronomen: nötig oder nicht?',
+ tipp:'Kommt nach who/which/that gleich das Verb? → Es muss stehen. Kommt eine Person oder Sache (I, you, my dad …)? → Du kannst es weglassen.',
+ regel:`<p>Ist das Relativpronomen <b>Objekt</b>, kannst du es weglassen (contact clause): <i>the film (that) <b>I saw</b></i></p><p>Ist es <b>Subjekt</b>, muss es stehen – dann folgt direkt das Verb: <i>the film that <b>won</b> the prize</i></p><p><b>Trick:</b> Steht danach schon ein Subjekt (I, you, we, Tom …)? Dann weg damit!</p><p>Die <b>Präposition</b> steht hinten: <i>That's the house I lived <b>in</b>.</i></p>`, a:[
+ ['W','The book ___ I\'m reading is great.',['– (geht auch ohne)','who','whose'],'Danach kommt I → Pronomen kann wegfallen.'],
+ ['W','the boy <b>who</b> gave me his pen',['who muss stehen','who kann wegfallen'],'Danach kommt direkt das Verb gave → Subjekt.'],
+ ['W','the songs <b>that</b> we sang',['that kann wegfallen','that muss stehen'],'Danach kommt we → Objekt, kann weg.'],
+ ['W','the bus <b>which</b> goes to the zoo',['which muss stehen','which kann wegfallen'],'Danach kommt direkt das Verb goes → Subjekt.'],
+ ['W','the girl <b>that</b> you met at the party',['that kann wegfallen','that muss stehen'],'Danach kommt you → Objekt, kann weg.'],
+ ['W','the cake <b>that</b> my dad made',['that kann wegfallen','that muss stehen'],'Danach kommt my dad → Objekt, kann weg.'],
+ ['W','the people <b>who</b> live upstairs',['who muss stehen','who kann wegfallen'],'Danach kommt direkt das Verb live → Subjekt.'],
+ ['W','Das ist der Junge, mit dem ich gesprochen habe.',['That\'s the boy I talked to.','That\'s the boy to I talked.','That\'s the boy I talked.'],'Die Präposition to steht hinten.'],
+ ['B','this/is/the hotel/we/stayed/at/.','Die Präposition at steht am Ende.'],
+ ['B','where/is/the phone/you/bought/yesterday/?','Contact clause: the phone you bought.'],
+ ['B','that\'s/the girl/I/told/you/about/.','Die Präposition about steht am Ende.'],
+ ['B','the film/we/saw/last night/was/funny/.','Contact clause: the film we saw.'],
+ ['L','This is the music I always listen {to}. (Präposition)','listen to → to steht am Ende.'],
+ ['L','Are those the friends you went on holiday {with}? (Präposition)','go on holiday with → with steht am Ende.'],
+ ['L','That\'s the job my mum is waiting {for}. (Präposition)','wait for → for steht am Ende.']]},
+{id:'modal', u:3, k:'11', s:188, n:'Modalverben (can, must, needn\'t …)', auf:'Welches Modalverb passt?',
+ tipp:'must = müssen, needn\'t = nicht müssen, mustn\'t = nicht dürfen, should = sollte, can = können/dürfen, might = vielleicht.',
+ regel:`<p>Modalverb + <b>Infinitiv ohne to</b>, bei allen Personen gleich (kein -s). Fragen und Verneinung <b>ohne do</b>: <i>Can she swim? She can't swim.</i></p><p><b>can</b> können, dürfen · <b>may</b> dürfen · <b>must</b> müssen · <b>should</b> sollte · <b>might</b> könnte vielleicht</p><p><b>Achtung!</b><br><b>needn't</b> = nicht müssen (brauchst nicht)<br><b>mustn't</b> = nicht dürfen (verboten!)</p>`, a:[
+ ['W','You ___ touch that wire. It\'s dangerous!',['mustn\'t','needn\'t','may'],'Verboten → mustn\'t (nicht dürfen).'],
+ ['W','You ___ bring any food. There\'s a café there.',['needn\'t','mustn\'t','can\'t'],'Nicht nötig → needn\'t (nicht müssen).'],
+ ['W','My little brother is only one. He ___ ride a bike.',['can\'t','mustn\'t','needn\'t'],'Er ist dazu nicht fähig → can\'t.'],
+ ['W','Your room is a mess! You ___ tidy it now.',['must','might','can\'t'],'Pflicht → must.'],
+ ['W','You look ill. I think you ___ see a doctor.',['should','can\'t','mustn\'t'],'Rat → should.'],
+ ['W','Take an umbrella. It ___ rain later.',['might','must','should'],'Vielleicht → might.'],
+ ['W','___ I open the window, please?',['May','Must','Might not'],'Höfliche Bitte um Erlaubnis → May.'],
+ ['W','It\'s Saturday, so we ___ get up early.',['needn\'t','mustn\'t','must'],'Wir müssen nicht → needn\'t.'],
+ ['W','You ___ use your phone during the test. It\'s against the rules.',['mustn\'t','needn\'t','should'],'Verboten → mustn\'t.'],
+ ['W','Was bedeutet: „You needn\'t wait“?',['Du musst nicht warten.','Du darfst nicht warten.','Du solltest warten.'],'needn\'t = nicht müssen.'],
+ ['W','Was bedeutet: „You mustn\'t wait“?',['Du darfst nicht warten.','Du musst nicht warten.','Du musst warten.'],'mustn\'t = nicht dürfen.'],
+ ['W','Du musst nicht bezahlen.',['You needn\'t pay.','You mustn\'t pay.','You must pay.'],'nicht müssen = needn\'t.'],
+ ['W','Welcher Satz ist richtig?',['Can she dance?','Does she can dance?','Can she dances?'],'Modalverben brauchen kein do; danach Infinitiv.'],
+ ['F','He can [plays>play] the piano really well.','Nach Modalverben steht der Infinitiv ohne -s.'],
+ ['F','You must [to go>go] now.','Nach must steht der Infinitiv ohne to.'],
+ ['F','She [musts>must] do her homework first.','Modalverben haben nie ein -s.']]},
+{id:'ersatz', u:3, k:'12', s:190, n:'be able to, be allowed to, have to', auf:'Setze die Ersatzform in der richtigen Zeit ein.',
+ tipp:'be able to = können, be allowed to = dürfen, have to = müssen. Vergangenheit: was/were …, had to. Zukunft: will be …, will have to.',
+ regel:`<p>Can, may und must gibt es nicht in allen Zeiten. Dafür nimmst du Ersatzformen:</p><table><tr class="sec"><td>Bedeutung</td><td>Gegenwart</td><td>Vergangenheit</td><td>Zukunft</td></tr><tr><td>können</td><td>am/is/are able to</td><td>was/were able to</td><td>will be able to</td></tr><tr><td>dürfen</td><td>am/is/are allowed to</td><td>was/were allowed to</td><td>will be allowed to</td></tr><tr><td>müssen</td><td>have/has to</td><td>had to</td><td>will have to</td></tr></table><p><b>have to</b> bildet Fragen und Verneinung mit do/does/did: <i>Did you have to wait? – We didn't have to wait.</i></p>`, a:[
+ ['L','Yesterday we {had to} (have to) walk home because the bus didn\'t come.','Vergangenheit von have to: had to.'],
+ ['L','We {weren\'t allowed to} (not be allowed to) take photos in the museum last week.','Vergangenheit, we → weren\'t allowed to.'],
+ ['L','Tomorrow you {will have to} (have to) get up early.','Zukunft: will have to.'],
+ ['L','If you practise, you {will be able to} (be able to) play this song soon.','Zukunft: will be able to.'],
+ ['L','Leo {wasn\'t able to|was unable to} (not be able to) come last night because he was ill.','Vergangenheit, he → wasn\'t able to.'],
+ ['L','My sister {has to} (have to) wear a uniform at her school.','Gegenwart, she → has to.'],
+ ['L','I {am allowed to} (be allowed to) stay up late on Fridays.','Gegenwart, I → am allowed to.'],
+ ['L','{Did} you {have to} (have to) wait long yesterday?','have to bildet Fragen mit did.'],
+ ['L','It\'s a holiday today. We {don\'t have to} (not have to) go to school.','Verneinung mit don\'t.'],
+ ['L','{Will} I {be allowed to} (be allowed to) go to the concert next year?','Zukunft als Frage: Will … be allowed to.'],
+ ['L','Dad {doesn\'t have to} (not have to) work on Sundays.','he → doesn\'t have to.'],
+ ['W','Was bedeutet be allowed to?',['dürfen','können','müssen'],'be allowed to = die Erlaubnis haben.'],
+ ['W','Er konnte die Tür nicht öffnen.',['He wasn\'t able to open the door.','He wasn\'t allowed to open the door.','He didn\'t have to open the door.'],'können → be able to.'],
+ ['W','Wir durften nicht schwimmen.',['We weren\'t allowed to swim.','We weren\'t able to swim.','We didn\'t have to swim.'],'dürfen → be allowed to.'],
+ ['W','Ich musste nicht helfen.',['I didn\'t have to help.','I wasn\'t allowed to help.','I hadn\'t to help.'],'müssen → have to, Verneinung mit didn\'t.'],
+ ['F','Yesterday I [must>had to] clean the kitchen.','Vergangenheit von must: had to.'],
+ ['F','She will [can>be able to] drive next year.','Nach will steht kein can → be able to.']]},
+{id:'passiv', u:4, k:'13', s:192, n:'The passive (Passiv)', auf:'Setze das Verb ins Passiv (Gegenwart oder Vergangenheit).',
+ tipp:'Form von be + 3. Form. Gegenwart: am/is/are, Vergangenheit: was/were.',
+ regel:`<p>Das Passiv sagt, <b>was mit jemandem oder etwas gemacht wird</b>. Wer es tut, ist unwichtig oder unbekannt.</p><p><b>Gegenwart:</b> am/is/are + 3. Form – <i>The room is cleaned every day.</i></p><p><b>Vergangenheit:</b> was/were + 3. Form – <i>The castle was built in 1290.</i></p><p>Willst du den „Täter“ nennen: <b>by</b> – <i>The song was written <b>by</b> my uncle.</i></p><p>Deutsch oft mit „man“: <i>English is spoken here.</i> – Hier spricht man Englisch.</p>`,
+ gen:passivAufgabe, a:[
+ ['L','This castle {was built} (build) in 1290.','in 1290 → was + 3. Form: built.'],
+ ['L','Rugby {is played} (play) in many countries today.','Gegenwart → is + 3. Form.'],
+ ['L','These cakes {are made} (make) every morning.','every morning → are + 3. Form: made.'],
+ ['L','Our bikes {were stolen} (steal) last night.','last night → were + 3. Form: steal – stole – stolen.'],
+ ['L','Nobody {was hurt} (hurt) in the accident yesterday.','yesterday → was + 3. Form: hurt.'],
+ ['L','The old bridge {wasn\'t repaired} (not repair) last year.','last year → wasn\'t + 3. Form.'],
+ ['L','When {was} the telephone {invented} (invent)?','Vergangenheit: was + Subjekt + 3. Form.'],
+ ['L','{Are} these rooms {cleaned} (clean) every day?','Gegenwart, Mehrzahl → Are … cleaned.'],
+ ['L','Gaelic {is spoken} (speak) in some parts of Scotland.','Gegenwart → is + spoken.'],
+ ['L','This photo was taken {by} my grandma. („von“)','Der „Täter“ steht mit by.'],
+ ['L','We {were invited} (invite) to a wedding last summer.','last summer, we → were invited.'],
+ ['W','Hier spricht man Deutsch.',['German is spoken here.','Man speaks German here.','German speaks here.'],'„man“ → im Englischen oft Passiv.'],
+ ['W','Das Buch wurde von einem Lehrer geschrieben.',['The book was written by a teacher.','The book was written from a teacher.','The book wrote by a teacher.'],'von = by.'],
+ ['B','the new school/was/opened/by/the mayor/.','was + 3. Form + by + „Täter“.'],
+ ['B','fresh fish/is/sold/at the market/.','is + 3. Form.'],
+ ['F','The letters were [wrote>written] by hand.','Im Passiv steht die 3. Form: written.'],
+ ['F','The song was sung [from>by] a famous band.','„von“ im Passiv = by.'],
+ ['F','The windows [is>are] cleaned once a month.','The windows = they → are.']]},
+{id:'aktpas', u:4, k:'14', s:194, n:'Aktiv oder Passiv?', auf:'Aktiv oder Passiv? Setze die richtige Form ein.',
+ tipp:'Tut das Subjekt selbst etwas? → Aktiv. Wird mit ihm etwas gemacht? → Passiv (be + 3. Form).',
+ regel:`<p><b>Aktiv:</b> Das Subjekt tut etwas – <i>Somebody <b>stole</b> my bike.</i></p><p><b>Passiv:</b> Mit dem Subjekt wird etwas gemacht – <i>My bike <b>was stolen</b>.</i></p><p>Mit dem Passiv wirkst du oft auch höflicher: <i>Our room wasn't cleaned.</i> statt <i>You didn't clean our room.</i></p>`, a:[
+ ['L','The thief {took} (take) my bag and ran away.','Der Dieb tut etwas → Aktiv, simple past.'],
+ ['L','My bag {was taken} (take) yesterday.','Mit der Tasche wurde etwas gemacht → Passiv.'],
+ ['L','Last year 2,000 people {visited} (visit) the island.','Die Leute tun etwas → Aktiv.'],
+ ['L','Last year the island {was visited} (visit) by 2,000 people.','Mit der Insel wurde etwas gemacht (by …) → Passiv.'],
+ ['L','The ball {hit} (hit) me on the head yesterday.','Der Ball tut etwas → Aktiv; hit – hit – hit.'],
+ ['L','Yesterday Tom {was hit} (hit) by a ball.','Mit Tom wurde etwas gemacht (by …) → Passiv.'],
+ ['L','These vegetables {are grown} (grow) by local farmers.','by … → Passiv; grow – grew – grown.'],
+ ['L','Our neighbours {grow} (grow) tomatoes every summer.','Die Nachbarn tun etwas → Aktiv, simple present.'],
+ ['L','Lunch {is served} (serve) at one o\'clock every day.','Das Essen wird serviert → Passiv.'],
+ ['L','The waiter {served} (serve) us very quickly last night.','Der Kellner tut etwas → Aktiv.'],
+ ['W','„A famous architect built this house.“ – Wie heißt das im Passiv?',['This house was built by a famous architect.','This house built a famous architect.','This house is building by a famous architect.'],'Objekt wird Subjekt: was built by …'],
+ ['W','„The cup was broken by my brother.“ – Wie heißt das im Aktiv?',['My brother broke the cup.','My brother was broken the cup.','The cup broke my brother.'],'Der „Täter“ wird Subjekt: My brother broke …'],
+ ['W','„My phone was found.“ – Das ist …',['Passiv','Aktiv'],'was + 3. Form; mit dem Handy wurde etwas gemacht.'],
+ ['W','„She found my phone.“ – Das ist …',['Aktiv','Passiv'],'She tut etwas.'],
+ ['F','The castle [destroyed>was destroyed] by a fire in 1644.','by a fire → Passiv.'],
+ ['F','My uncle [was repaired>repaired] our car last week.','Der Onkel tut etwas → Aktiv.']]},
+{id:'reflex', u:4, k:'19.1', s:204, n:'Reflexivpronomen (myself …)', auf:'Setze das richtige Reflexivpronomen ein.',
+ tipp:'Das Pronomen passt zum Subjekt: I – myself, he – himself, she – herself, we – ourselves, they – themselves.',
+ regel:`<p>Reflexivpronomen beziehen sich auf das Subjekt zurück (mich, dich, sich …).</p><p><b>Einzahl:</b> myself, yourself, himself, herself, itself<br><b>Mehrzahl:</b> ourselves, yourselves, themselves</p><p><b>Ohne</b> Reflexivpronomen – anders als im Deutschen: change (sich ändern), feel (sich fühlen), hide (sich verstecken), imagine (sich vorstellen), meet (sich treffen), move (sich bewegen), relax (sich entspannen), remember (sich erinnern), sit down (sich hinsetzen), wonder (sich fragen), worry (sich Sorgen machen)</p><p><i>Enjoy yourself!</i> Viel Spaß! · <i>Help yourself!</i> Bedien dich!</p>`,
+ gen:() => { const p = zufall(PRON.concat([['it','it','its','its','itself','es']])); return ['L', `${p[0]} (${p[5]}) → {${p[4]}}`, `${p[0]} – <b>${p[4]}</b>`]; }, a:[
+ ['L','I cut {myself} with a knife yesterday.','I → myself.'],
+ ['L','Lucy looked at {herself} in the mirror.','Lucy = she → herself.'],
+ ['L','We really enjoyed {ourselves} at the party.','we → ourselves (Mehrzahl: -selves).'],
+ ['L','Be careful, Tom! You\'ll hurt {yourself}.','Eine Person → yourself.'],
+ ['L','My grandpa taught {himself} Spanish.','grandpa = he → himself.'],
+ ['L','The children made {themselves} some sandwiches.','The children = they → themselves.'],
+ ['L','Ella and Max, please help {yourselves} to some cake.','Zwei Personen angesprochen → yourselves.'],
+ ['L','The door closed all by {itself}.','the door = it → itself.'],
+ ['L','Let me introduce {myself}. I\'m Sam.','me/ich → myself.'],
+ ['W','Ich erinnere mich an dich.',['I remember you.','I remember myself you.','I remember me at you.'],'remember steht ohne Reflexivpronomen.'],
+ ['W','Er fühlt sich krank.',['He feels ill.','He feels himself ill.','He feels him ill.'],'feel steht ohne Reflexivpronomen.'],
+ ['W','Viel Spaß!',['Enjoy yourself!','Enjoy you!','Enjoy me!'],'Feste Wendung: Enjoy yourself!'],
+ ['W','Welches Verb steht im Englischen ohne Reflexivpronomen?',['relax (sich entspannen)','hurt (sich verletzen)','introduce (sich vorstellen)'],'relax steht ohne myself/yourself …'],
+ ['F','They hurt [theirselves>themselves] during the game.','they → themselves.'],
+ ['F','He made [hisself>himself] a cup of tea.','he → himself.'],
+ ['F','We helped [ourself>ourselves] to some juice.','we → ourselves (Mehrzahl).']]},
+{id:'each', u:4, k:'19.2', s:204, n:'themselves oder each other?', auf:'Reflexivpronomen oder each other?',
+ tipp:'„sich selbst“ → themselves/ourselves. „sich gegenseitig, einander“ → each other.',
+ regel:`<p><b>themselves</b> = sich selbst: <i>They looked at themselves in the mirror.</i></p><p><b>each other</b> = sich gegenseitig, einander: <i>They looked at each other and smiled.</i></p><p>Das gilt auch für ourselves und yourselves.</p>`, a:[
+ ['W','Mum and Aunt Sue phone ___ every Sunday.',['each other','themselves'],'Sie rufen sich gegenseitig an.'],
+ ['W','The kids bought ___ some ice cream with their own money.',['themselves','each other'],'Sie kauften es für sich selbst (vom eigenen Geld).'],
+ ['W','Ben and I have known ___ since Year 1.',['each other','ourselves'],'Wir kennen einander.'],
+ ['W','Tom and Amy met in the street and said hello to ___.',['each other','themselves'],'Sie grüßten sich gegenseitig.'],
+ ['W','Some people talk to ___ when they are alone.',['themselves','each other'],'Allein → mit sich selbst.'],
+ ['W','Friends should always help ___.',['each other','themselves'],'sich gegenseitig helfen.'],
+ ['W','My parents enjoyed ___ at the concert.',['themselves','each other'],'enjoy yourself = sich amüsieren.'],
+ ['W','The two teams shook hands and looked at ___.',['each other','themselves'],'Sie sahen einander an.'],
+ ['W','We took a selfie, so we photographed ___.',['ourselves','each other'],'Selfie = uns selbst.'],
+ ['W','Was bedeutet each other?',['einander','sich selbst','jeder andere'],'each other = einander, sich gegenseitig.'],
+ ['L','Emma helps Jack and Jack helps Emma. They help {each other}.','gegenseitig → each other.'],
+ ['L','Tim hurt himself and Ian hurt himself. They both hurt {themselves}.','jeder sich selbst → themselves.'],
+ ['L','You love me and I love you. We love {each other}.','gegenseitig → each other.']]}
+);
+
+// Zuordnung zu den Units (Reihenfolge wie im Unit-Teil des Buchs) mit den Übungen dort
+const GRAM_UNITS = [
+ [['past','S. 15, Nr. 1'],['irr',''],['sp','S. 15, Nr. 2'],['tags','S. 16–17, Nr. 4–6'],['pprog','S. 25, Nr. 1–2'],['spvpp','S. 25, Nr. 2'],['state',''],['pastprog','S. 26, Nr. 3–4'],['pastvs','S. 26–27, Nr. 5–6']],
+ [['going','S. 41, Nr. 1'],['will','S. 41, Nr. 1'],['fut',''],['if1','S. 41, Nr. 2–3'],['if2','S. 44–45, Nr. 1–5'],['pron',''],['poss',''],['one','S. 50, Nr. 2–3'],['quant','S. 51, Nr. 4']],
+ [['rel','S. 60, Nr. 2–3'],['contact','S. 61, Nr. 4–5'],['perf','S. 65, Nr. 1–2'],['perfvs','S. 66, Nr. 3'],['statepp','S. 66, Nr. 4'],['perfprog','S. 70, Nr. 1–2'],['forsince','S. 71, Nr. 3–5'],['perfpp',''],['wort',''],['grund','S. 76, Nr. 1–2']],
+ [['modal','S. 88, Nr. 1–2'],['ersatz','S. 92, Nr. 1–2'],['pperf','S. 98, Nr. 1–3']],
+ [['reflex','S. 109, Nr. 1–3'],['each','S. 110, Nr. 4–5'],['passiv','S. 114–115, Nr. 1–4'],['aktpas','']]
+].map((l, u) => l.map(([id, buch]) => Object.assign(THEMEN.find(t => t.id === id), {u, buch})));
+const THEMA = id => THEMEN.find(t => t.id === id);
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k, d){ try { const v = localStorage.getItem('vt3-' + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
                 set(k, v){ try { localStorage.setItem('vt3-' + k, JSON.stringify(v)); } catch(e){} } };
@@ -717,6 +1565,15 @@ function renderUnits(){
   store.set('sel', [...sel]);
   renderStats();
 }
+// Grammatik der letzten 7 Tage je Thema: [richtig, gesamt]
+let gramWoche = [];
+function gramSeit(ab){
+  const g = {}; log.filter(x => x.t === 'G' && x.d >= ab).forEach(x => Object.entries(x.th || {}).forEach(([id, [r, n]]) => { const y = g[id] || (g[id] = [0, 0]); y[0] += r; y[1] += n; }));
+  return GRAM_UNITS.flat().filter(t => g[t.id]).map(t => ({t, r: g[t.id][0], n: g[t.id][1]}));
+}
+function gramStatHtml(){
+  return '<p style="margin:14px 0 4px"><b>Grammatik in den letzten 7 Tagen</b></p>' + (gramWoche.length ? gramWoche.map(x => `<div class="ub gr"><span>${esc(x.t.n)}</span><span class="tr"><i style="width:${Math.round(100 * x.r / x.n)}%"></i></span><span class="v">${x.r} / ${x.n}</span></div>`).join('') : '<p class="hint">Noch nicht geübt.</p>');
+}
 function renderStats(){
   const all = UNITS.flatMap(u => u.parts.flatMap(p => p.words));
   const keys = new Set(all.map(w => w.en));
@@ -725,12 +1582,12 @@ function renderStats(){
   const wkS = wk.getFullYear() + '-' + String(wk.getMonth()+1).padStart(2,'0') + '-' + String(wk.getDate()).padStart(2,'0');
   const sum = f => log.filter(f).reduce((a, x) => a + x.s, 0);
   const tToday = sum(x => x.d === t0), tWeek = sum(x => x.d >= wkS);
-  const days = new Set(log.filter(x => x.d >= wkS).map(x => x.d)).size;
+  const days = new Set(log.filter(x => x.d >= wkS).map(x => x.d)).size; gramWoche = gramSeit(wkS);
   const rows = UNITS.map(u => { const ks = [...new Set(u.parts.flatMap(p => p.words.map(w => w.en)))];
     const k = ks.filter(x => known[x] === true).length; return {name: u.name.split(' \u2013')[0], k, n: ks.length}; });
   $('stats').innerHTML = `<div class="kpi"><div><b>${mins(tToday)}</b><span>Min. heute</span></div><div><b>${mins(tWeek)}</b><span>Min. in 7 Tagen (${days} Tage)</span></div><div><b>${kn}</b><span>von ${keys.size} Wörtern gekonnt</span></div></div>` +
     rows.map(r => `<div class="ub"><span>${esc(r.name)}</span><span class="tr"><i style="width:${Math.round(r.k / r.n * 100)}%"></i></span><span class="v">${r.k} / ${r.n}</span></div>`).join('') +
-    `<p class="hint">\u201eGekonnt\u201c hei\u00dft: beim letzten Abfragen richtig. Gez\u00e4hlt wird nur aktive \u00dcbungszeit.</p>
+    gramStatHtml() + `<p class="hint">\u201eGekonnt\u201c hei\u00dft: beim letzten Abfragen richtig. Gez\u00e4hlt wird nur aktive \u00dcbungszeit.</p>
     <div class="row"><button class="btn yes" id="wa">Bericht als Bild senden</button></div>`;
   const rep = report(rows, kn, keys.size, tToday, tWeek, days);
   $('wa').onclick = () => berichtAlsBild(rep);
@@ -746,8 +1603,8 @@ let WARTESCHLANGE = [];
 try { WARTESCHLANGE = JSON.parse(localStorage.getItem('englisch-meldungen')||'[]') || []; } catch(e){ WARTESCHLANGE=[]; }
 function melde(x){
   let teile = '';
-  try { teile = UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).map(p => u.name.split(' \u2013')[0] + ' ' + p.name)).join(', '); } catch(e){}
-  WARTESCHLANGE.push({d:x.d, uhr:uhrzeit(), s:x.s, n:x.n, r:x.r, details:teile});
+  try { if (x.t === 'G') teile = Object.entries(x.th).map(([id, [r, n]]) => THEMA(id).n + ': ' + r + '/' + n).join('; '); else teile = UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).map(p => u.name.split(' \u2013')[0] + ' ' + p.name)).join(', '); } catch(e){}
+  WARTESCHLANGE.push({d:x.d, uhr:uhrzeit(), s:x.s, n:x.n, r:x.r, art: x.t === 'G' ? 'Grammatik' : 'Vokabeln', details:teile});
   if(WARTESCHLANGE.length>200) WARTESCHLANGE = WARTESCHLANGE.slice(-200);
   try{ localStorage.setItem('englisch-meldungen', JSON.stringify(WARTESCHLANGE)); }catch(e){}
   sendeWarteschlange();
@@ -759,7 +1616,7 @@ async function sendeWarteschlange(){
   try{
     while(WARTESCHLANGE.length){
       const x = WARTESCHLANGE[0], f = MELDUNG.felder, p = new URLSearchParams();
-      const werte = {trainer:'Englisch', art:'Vokabeln', datum: x.d.split('-').reverse().join('.') + ' ' + x.uhr,
+      const werte = {trainer:'Englisch', art: x.art || 'Vokabeln', datum: x.d.split('-').reverse().join('.') + ' ' + x.uhr,
         minuten: String(Math.max(1, Math.round(x.s/60))), aufgaben:String(x.n), richtig:String(x.r), prozent:String(x.n?Math.round(100*x.r/x.n):0), details:x.details||''};
       Object.entries(f).forEach(([k,id]) => p.append('entry.'+id, werte[k]));
       await fetch('https://docs.google.com/forms/d/e/' + MELDUNG.formId + '/formResponse', {method:'POST', mode:'no-cors', body:p, keepalive:true});
@@ -795,10 +1652,11 @@ async function berichtAlsBild(text){
   $('wa').textContent = 'Bild heruntergeladen \u2013 jetzt in WhatsApp senden';
 }
 function report(rows, kn, total, tToday, tWeek, days){
-  const last = log.slice(-5).reverse().map(x => `\u2022 ${x.d.split('-').reverse().join('.')}: ${x.r} von ${x.n} richtig, ${Math.max(1, mins(x.s))} Min.`).join('\n');
-  return `Vokabeltrainer \u2013 Bericht vom ${today().split('-').reverse().join('.')}\n` +
+  const last = log.slice(-5).reverse().map(x => `\u2022 ${x.d.split('-').reverse().join('.')} ${x.t === 'G' ? 'Grammatik' : 'Vokabeln'}: ${x.r} von ${x.n} richtig, ${Math.max(1, mins(x.s))} Min.`).join('\n');
+  return `Englischtrainer \u2013 Bericht vom ${today().split('-').reverse().join('.')}\n` +
     `Heute ge\u00fcbt: ${mins(tToday)} Min.\nLetzte 7 Tage: ${mins(tWeek)} Min. an ${days} Tagen\nGekonnt: ${kn} von ${total} W\u00f6rtern\n\n` +
-    rows.map(r => `${r.name}: ${r.k} / ${r.n}`).join('\n') + (last ? `\n\nLetzte Runden:\n${last}` : '');
+    rows.map(r => `${r.name}: ${r.k} / ${r.n}`).join('\n') +
+    '\n\nGrammatik (letzte 7 Tage):\n' + (gramWoche.map(x => `\u2022 ${x.t.n}: ${x.r} / ${x.n}`).join('\n') || 'noch nicht ge\u00fcbt') + (last ? `\n\nLetzte Runden:\n${last}` : '');
 }
 function pickPool(){ return UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).flatMap(p => p.words)); }
 
@@ -871,12 +1729,12 @@ $('start').addEventListener('click', () => {
   Q = bag.slice(0, n).map(w => ({w, dir: opt.dir === 'mix' ? (Math.random() < .5 ? 'de-en' : 'en-de') : opt.dir}));
   qi = 0; right = 0; wrongList = [];
   sess = {d: today(), s: 0, n: 0, r: 0, last: Date.now()};
-  $('setup').classList.add('hide'); $('quiz').classList.remove('hide');
+  $('setup').classList.add('hide'); $('tabs').classList.add('hide'); $('quiz').classList.remove('hide');
   show();
 });
 $('quit').addEventListener('click', backToSetup);
 function saveSess(){ if (sess && sess.n){ log.push({d: sess.d, s: Math.round(sess.s), n: sess.n, r: sess.r}); melde({d: sess.d, s: Math.round(sess.s), n: sess.n, r: sess.r}); if (log.length > 400) log = log.slice(-400); store.set('log', log); } sess = null; }
-function backToSetup(){ saveSess(); $('quiz').classList.add('hide'); $('setup').classList.remove('hide'); renderUnits(); window.scrollTo(0, 0); }
+function backToSetup(){ saveSess(); $('quiz').classList.add('hide'); $('tabs').classList.remove('hide'); $('setup').classList.remove('hide'); renderUnits(); window.scrollTo(0, 0); }
 
 function show(){
   answered = false; tries = 0;
@@ -973,7 +1831,236 @@ function finish(){
   if (a) a.addEventListener('click', () => { Q = shuffle(wrongList.slice()); qi = 0; right = 0; wrongList = []; sess = {d: today(), s: 0, n: 0, r: 0, last: Date.now()}; show(); });
 }
 
+// ====================== GRAMMATIK: Ablauf ======================
+let gsel = new Set(store.get('gsel', GRAM_UNITS[0].map(t => t.id)));
+let gopt = Object.assign({n: '10'}, store.get('gopt', {}));
+let gtop = store.get('gtop', {});   // Thema -> letzte 20 Ergebnisse (0/1)
+let gweak = store.get('gweak', {}); // Aufgabe -> Zähler falscher Antworten
+let gseen = store.get('gseen', {}); // Aufgabe -> wie oft schon gestellt
+let G = null, gsess = null;
+const gKey = (t, a) => t.id + ':' + a[0] + a[1] + (a[0] === 'W' ? a[2][0] : '');
+const gPct = id => { const x = gtop[id] || []; return x.length ? Math.round(100 * x.reduce((a, b) => a + b, 0) / x.length) : null; };
+const gSitzt = id => (gtop[id] || []).length >= 10 && gPct(id) >= 80;
+const regelHtml = t => typeof t.regel === 'function' ? t.regel() : t.regel;
+const buchZeile = t => `<p class="hint">Im Buch: Grammar ${esc(t.k)}, S. ${t.s}${t.buch ? ' · Übungen: ' + esc(t.buch) : ''}</p>`;
+
+function renderGram(){
+  $('gunits').innerHTML = GRAM_UNITS.map((ts, ui) => {
+    const all = ts.every(t => gsel.has(t.id)), some = ts.some(t => gsel.has(t.id));
+    return `<div class="u ${some ? 'on' : ''}"><button class="t" data-u="${ui}">${esc(UNITS[ui].name)} <span class="n">· ${ts.length} Themen ${all ? '✓' : ''}</span></button>` +
+      ts.map(t => { const p = gPct(t.id); return `<label><input type="checkbox" data-t="${t.id}" ${gsel.has(t.id) ? 'checked' : ''}> <span>${esc(t.n)}${p === null ? '' : ` <span class="n">(${p} %${gSitzt(t.id) ? ' ✓' : ''})</span>`}</span></label>`; }).join('') + '</div>';
+  }).join('');
+  const l = THEMEN.filter(t => gsel.has(t.id));
+  $('gcount').textContent = l.length ? (l.length === 1 ? '1 Thema' : l.length + ' Themen') + ' ausgewählt – schwache Themen kommen öfter dran.' : 'Bitte mindestens ein Thema auswählen.';
+  $('gstart').disabled = !l.length;
+  $('gregeln').innerHTML = GRAM_UNITS.flat().filter(t => gsel.has(t.id)).map(t => `<details class="regel"><summary>${esc(t.n)}</summary>${regelHtml(t)}${buchZeile(t)}</details>`).join('') || '<p class="hint">Wähle oben ein Thema aus.</p>';
+  store.set('gsel', [...gsel]);
+}
+$('gunits').addEventListener('click', e => { const b = e.target.closest('button.t'); if (!b) return;
+  const ids = GRAM_UNITS[b.dataset.u].map(t => t.id), all = ids.every(i => gsel.has(i)); ids.forEach(i => all ? gsel.delete(i) : gsel.add(i)); renderGram(); });
+$('gunits').addEventListener('change', e => { const t = e.target.dataset.t; if (!t) return; e.target.checked ? gsel.add(t) : gsel.delete(t); renderGram(); });
+$('gamount').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === gopt.n));
+$('gamount').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gopt.n = b.dataset.v; $('gamount').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); store.set('gopt', gopt); });
+
+// Reiter
+function zeigeTab(t){
+  $('setup').classList.toggle('hide', t !== 'v'); $('gsetup').classList.toggle('hide', t !== 'g');
+  $('tabV').classList.toggle('on', t === 'v'); $('tabG').classList.toggle('on', t === 'g');
+  $('tabV').setAttribute('aria-pressed', t === 'v'); $('tabG').setAttribute('aria-pressed', t === 'g');
+  $(t === 'v' ? 'statV' : 'statG').appendChild($('fortschritt')); store.set('tab', t);
+}
+$('tabV').addEventListener('click', () => zeigeTab('v')); $('tabG').addEventListener('click', () => zeigeTab('g'));
+
+// Runde zusammenstellen: Themen reihum, schwache Themen öfter; je Thema die am seltensten gestellten bzw. falsch beantworteten Aufgaben zuerst
+function gRunde(){
+  const ts = THEMEN.filter(t => gsel.has(t.id)), n = +gopt.n, benutzt = new Set(), out = [];
+  let topf = [];
+  while (out.length < n){
+    if (!topf.length) topf = shuffle(ts.flatMap(t => { const p = gPct(t.id); return p !== null && p < 70 ? [t, t] : [t]; }));
+    const t = topf.pop();
+    let a = null;
+    if (t.gen && (!t.a.length || Math.random() < .3)) for (let i = 0; i < 30 && !a; i++){ const g = t.gen(); if (!benutzt.has(gKey(t, g))) a = g; }
+    if (!a){
+      const frei = shuffle(t.a.filter(x => !benutzt.has(gKey(t, x))));
+      const wert = x => (gseen[gKey(t, x)] || 0) - 3 * (gweak[gKey(t, x)] || 0);
+      frei.sort((x, y) => wert(x) - wert(y)); a = frei[0];
+      if (!a && t.gen) a = t.gen();
+      if (!a){ if (ts.every(x => !x.gen && x.a.every(y => benutzt.has(gKey(x, y))))) break; continue; }
+    }
+    benutzt.add(gKey(t, a)); out.push({t, a});
+  }
+  return out;
+}
+function gStart(liste){
+  G = {q: liste, i: 0, r: 0, falsch: []};
+  gsess = {d: today(), s: 0, n: 0, r: 0, t: 'G', th: {}, last: Date.now()};
+  $('gsetup').classList.add('hide'); $('tabs').classList.add('hide'); $('gquiz').classList.remove('hide'); window.scrollTo(0, 0); gShow();
+}
+$('gstart').addEventListener('click', () => gStart(gRunde()));
+$('gquit').addEventListener('click', gZurueck);
+function gSpeichern(){
+  if (gsess && gsess.n){ const x = {d: gsess.d, s: Math.round(gsess.s), n: gsess.n, r: gsess.r, t: 'G', th: gsess.th}; log.push(x); if (log.length > 400) log = log.slice(-400); store.set('log', log); melde(x); }
+  gsess = null;
+}
+function gZurueck(){ gSpeichern(); G = null; $('gquiz').classList.add('hide'); $('tabs').classList.remove('hide'); $('gsetup').classList.remove('hide'); renderGram(); renderStats(); window.scrollTo(0, 0); }
+
+// ---- Antworten vergleichen: Kurz- und Langformen gelten gleich (doesn't = does not, 's = is/has, 'd = had/would)
+function gNorm(s){
+  return s.toLowerCase().replace(/[’`´‘]/g, "'").replace(/[.!?,;…]+/g, ' ').replace(/\bwon't\b/g, 'will not').replace(/\b(can't|cannot)\b/g, 'can not')
+    .replace(/n't\b/g, ' not').replace(/(^|[a-z])'m\b/g, '$1 am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will').replace(/\s+/g, ' ').trim();
+}
+function gFormen(s, davor){
+  let l = [gNorm(s)];
+  l = l.flatMap(x => /'s\b/.test(x) ? [x, x.replace(/'s\b/g, ' is'), x.replace(/'s\b/g, ' has')] : [x]).flatMap(x => /'d\b/.test(x) ? [x, x.replace(/'d\b/g, ' had'), x.replace(/'d\b/g, ' would')] : [x]);
+  l = l.map(x => x.replace(/\s+/g, ' ').trim());
+  // Hat er das Wort vor der Lücke mitgeschrieben ("I've been")? Dann weglassen
+  const v = davor ? gNorm(davor) : ''; if (v) l = l.flatMap(x => x.startsWith(v + ' ') ? [x, x.slice(v.length + 1)] : [x]);
+  return l;
+}
+const gPasst = (ein, loes, davor) => { const L = loes.flatMap(x => gFormen(x)); return gFormen(ein, davor).some(x => L.includes(x)); };
+const gNah = (ein, loes, davor) => { const L = loes.flatMap(x => gFormen(x)); return gFormen(ein, davor).some(x => L.some(y => y.length >= 4 && lev(x, y) === 1)); };
+
+// ---- Aufgabe anzeigen
+const gTeile = s => s.split(/(\{[^}]+\})/).filter(x => x !== '').map(x => x[0] === '{' ? {loes: x.slice(1, -1).split('|')} : {txt: x});
+const gText = x => esc(x).replace(/&lt;(\/?b)&gt;/g, '<$1>').replace(/\(([^()]+)\)/g, '<span class="verb">($1)</span>');
+function gVoll(a){ // vollständige richtige Lösung als Text
+  if (a[0] === 'L') return gTeile(a[1]).map((x, i) => x.txt !== undefined ? x.txt : (i === 0 ? gross(x.loes[0]) : x.loes[0])).join('').replace(/ \((?!=)[^()]*\)/g, '').trim();
+  if (a[0] === 'W') return /___/.test(a[1]) ? (/geht auch ohne/.test(a[2][0]) ? a[1].replace(/ ?___/, '') : a[1].replace('___', a[2][0])) : a[1].replace(/<\/?b>/g, '') + ' → ' + a[2][0];
+  if (a[0] === 'B') return gSatz(a[1].split('/'));
+  return a[1].replace(/\[[^\]>]+>([^\]|]+)[^\]]*\]/, '$1');
+}
+const gSatz = t => gross(t.join(' ').replace(/ ([.,?!])/g, '$1'));
+function gShow(){
+  if (!G) return;
+  $('gprog').style.width = (G.i / G.q.length * 100) + '%';
+  if (G.i >= G.q.length) return gFertig();
+  const {t, a} = G.q[G.i]; G.fertig = false; G.versuch = 0; G.satz = null; G.art = a[0];
+  $('gwhere').textContent = 'Unit ' + (t.u + 1) + ' · ' + t.n; $('gpos').textContent = (G.i + 1) + ' / ' + G.q.length;
+  let auf = t.auf, h = '';
+  if (a[0] === 'L'){ h = gLueckenHtml(a[1]); }
+  if (a[0] === 'W'){
+    G.opts = shuffle(a[2].map((x, i) => ({x, ok: i === 0})));
+    auf = /___/.test(a[1]) ? (a[2].length === 2 && /oder/.test(t.auf) && !/setze/i.test(t.auf) ? t.auf : 'Was passt in die Lücke?') : 'Wähle die richtige Antwort.';
+    h = `<p class="satz">${gText(a[1]).replace('___', '<span class="leer"></span>')}</p><div class="wahl">${G.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.x)}</button>`).join('')}</div>`;
+  }
+  if (a[0] === 'B'){
+    const teile = a[1].split('/'); G.ende = teile[teile.length - 1]; G.soll = [teile.slice(0, -1)].concat((a[3] || []).map(x => x.split('/')));
+    do { G.vorrat = shuffle(G.soll[0].map((x, i) => ({x, i}))); } while (G.vorrat.length > 1 && G.vorrat.every((p, i) => p.i === i)); G.gelegt = [];
+    auf = 'Baue den Satz: Tippe die Teile in der richtigen Reihenfolge an.';
+    h = '<div id="gbau"></div>';
+  }
+  if (a[0] === 'F'){
+    G.woerter = a[1].split(/(\[[^\]]+\])/).flatMap(x => x[0] === '[' ? [x] : x.split(' ').filter(Boolean));
+    auf = 'Ein Fehler steckt im Satz. Tippe auf die falsche Stelle.';
+    h = `<p class="satz fehler">${G.woerter.map((w, i) => `<button class="wo" data-i="${i}">${esc(w[0] === '[' ? w.slice(1).split('>')[0] : w)}</button>`).join(' ')}</p>`;
+  }
+  $('gbody').innerHTML = `<div class="ga"><p class="auf" id="gauf">${esc(auf)}</p><form id="gform"><div id="gfrage">${h}</div><div id="gfb"></div><div class="row" id="gknoepfe"></div></form>
+    <details class="regel" id="ghilfe"><summary>Regel ansehen</summary>${regelHtml(t)}${buchZeile(t)}</details></div>`;
+  if (a[0] === 'B') gBauZeigen();
+  gKnoepfe();
+  $('gform').addEventListener('submit', e => { e.preventDefault(); gEnter(); });
+  $('gfrage').addEventListener('click', gKlick);
+  const inp = $('gfrage').querySelector('input'); if (inp) inp.focus({preventScroll: true});
+}
+function gLueckenHtml(s){
+  G.teile = gTeile(s); let davor = '', n = 0;
+  return '<p class="satz">' + G.teile.map(x => {
+    if (x.txt !== undefined){ davor = /[.?!–,:→]\s*$/.test(x.txt) ? '' : (x.txt.replace(/\([^)]*\)/g, '').trim().split(' ').pop() || ''); return gText(x.txt); }
+    x.davor = davor; x.nr = n++; return `<input class="gap" data-n="${x.nr}" aria-label="Lücke ${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+  }).join('') + '</p>';
+}
+function gKnoepfe(){
+  const nurTippen = G.art === 'W' || G.art === 'F';
+  $('gknoepfe').innerHTML = G.fertig ? '<button type="submit" class="btn" id="gok">Weiter</button>' :
+    (nurTippen ? '' : `<button type="submit" class="btn" id="gok">${G.versuch ? 'Nochmal prüfen' : 'Prüfen'}</button>`) + '<button type="button" class="btn alt" id="gskip">Weiß ich nicht</button>';
+  const s = $('gskip'); if (s) s.addEventListener('click', () => gAus(false, 'Hier die Lösung:'));
+}
+function gEnter(){
+  if (G.fertig){ G.i++; return gShow(); }
+  if (G.art === 'L') return gPruefL();
+  if (G.art === 'B') return gPruefB();
+}
+function gTipp(msg, tipp){ G.versuch = 1; $('gfb').innerHTML = `<div class="fb h" role="status">${esc(msg)}${tipp ? `<span class="sol">${esc(tipp)}</span>` : ''}</div>`; gKnoepfe(); }
+function gPruefL(){
+  const t = G.q[G.i].t, ins = [...$('gfrage').querySelectorAll('input.gap')], luecken = G.teile.filter(x => x.loes);
+  const leer = ins.find(x => !x.disabled && !x.value.trim()); if (leer){ leer.focus(); return; }
+  const erg = ins.map((el, i) => gPasst(el.value, luecken[i].loes, luecken[i].davor)), ok = erg.every(Boolean);
+  ins.forEach((el, i) => { el.classList.toggle('gut', erg[i]); el.classList.toggle('schlecht', !erg[i]); if (erg[i]) el.disabled = true; });
+  if (!ok && !G.versuch){
+    const nah = ins.some((el, i) => !erg[i] && gNah(el.value, luecken[i].loes, luecken[i].davor));
+    gTipp(nah ? 'Fast! Schau dir die Schreibweise und die Endung noch mal genau an.' : ins.length > 1 && erg.some(Boolean) ? 'Ein Teil stimmt schon. Verbessere die rote Lücke.' : 'Noch nicht richtig – versuch es noch einmal.', nah ? '' : t.tipp && 'Tipp: ' + t.tipp);
+    const f = ins.find((el, i) => !erg[i]); f.focus(); f.select(); return;
+  }
+  gAus(ok);
+}
+function gBauZeigen(){
+  $('gbau').innerHTML = `<div class="linie" aria-label="Dein Satz">${G.gelegt.map((p, i) => `<button type="button" class="chip" data-weg="${i}">${esc(p.x)}</button>`).join('') || '<span class="hint">Dein Satz …</span>'}<b>${G.gelegt.length ? esc(G.ende) : ''}</b></div>
+    <div class="vorrat">${G.vorrat.map((p, i) => `<button type="button" class="chip" data-hin="${i}">${esc(p.x)}</button>`).join('')}</div>`;
+}
+function gPruefB(){
+  const t = G.q[G.i].t, ist = G.gelegt.map(p => p.x);
+  if (G.vorrat.length){ $('gfb').innerHTML = '<div class="fb h">Benutze alle Teile.</div>'; return; }
+  const ok = G.soll.some(s => s.join('/') === ist.join('/'));
+  if (!ok && !G.versuch){
+    let k = 0; G.soll.forEach(s => { let i = 0; while (ist[i] === s[i]) i++; k = Math.max(k, i); });
+    G.vorrat = shuffle(G.gelegt.splice(k)); gBauZeigen();
+    return gTipp('Noch nicht richtig – versuch es noch einmal.', k ? 'Bis hierhin stimmt der Satz schon.' : t.tipp && 'Tipp: ' + t.tipp);
+  }
+  gAus(ok);
+}
+function gKlick(e){
+  const b = e.target.closest('button'); if (!b) return; e.preventDefault(); if (G.fertig) return;
+  const {t, a} = G.q[G.i];
+  if (b.dataset.hin !== undefined){ G.gelegt.push(G.vorrat.splice(+b.dataset.hin, 1)[0]); $('gfb').innerHTML = ''; return gBauZeigen(); }
+  if (b.dataset.weg !== undefined){ G.vorrat.push(G.gelegt.splice(+b.dataset.weg, 1)[0]); return gBauZeigen(); }
+  if (b.classList.contains('opt')){
+    const o = G.opts[b.dataset.i]; if (b.disabled) return;
+    if (o.ok) return gAus(true);
+    b.classList.add('schlecht'); b.disabled = true;
+    if (G.opts.length > 2 && !G.versuch) return gTipp('Das passt nicht – versuch es noch einmal.', t.tipp && 'Tipp: ' + t.tipp);
+    return gAus(false);
+  }
+  if (b.classList.contains('wo')){
+    const w = G.woerter[b.dataset.i]; if (b.disabled) return;
+    if (w[0] !== '['){
+      b.classList.add('schlecht'); b.disabled = true;
+      return G.versuch ? gAus(false) : gTipp('Dieses Wort stimmt. Such noch einmal!', t.tipp && 'Tipp: ' + t.tipp);
+    }
+    // Fehler gefunden → jetzt verbessern
+    G.art = 'L'; $('gauf').textContent = 'Gefunden! Wie heißt es richtig?'; $('gfb').innerHTML = '';
+    $('gfrage').innerHTML = `<p class="hint">Falsch: <s>${esc(w.slice(1).split('>')[0])}</s></p>` + gLueckenHtml(a[1].replace(/\[[^\]>]+>([^\]]+)\]/, '{$1}')); gKnoepfe();
+    $('gfrage').querySelector('input').focus();
+  }
+}
+function gAus(ok, msg){
+  const {t, a} = G.q[G.i], k = gKey(t, a); G.fertig = true;
+  $('gfrage').querySelectorAll('input,button').forEach(x => x.disabled = true);
+  if (a[0] === 'W') $('gfrage').querySelectorAll('.opt').forEach((b, i) => { if (G.opts[i].ok) b.classList.add('gut'); });
+  const now = Date.now(); if (gsess){ gsess.s += Math.min((now - gsess.last) / 1000, 60); gsess.last = now; gsess.n++; if (ok) gsess.r++; const x = gsess.th[t.id] || [0, 0]; x[1]++; if (ok) x[0]++; gsess.th[t.id] = x; }
+  gtop[t.id] = (gtop[t.id] || []).concat(ok ? 1 : 0).slice(-20); store.set('gtop', gtop);
+  if (t.a.includes(a)){ gseen[k] = (gseen[k] || 0) + 1; store.set('gseen', gseen);
+    if (!ok) gweak[k] = Math.min((gweak[k] || 0) + 1, 3); else if (gweak[k] && !G.versuch){ if (--gweak[k] <= 0) delete gweak[k]; } store.set('gweak', gweak); }
+  if (ok) G.r++; else G.falsch.push(G.q[G.i]);
+  const erkl = a[0] === 'W' ? a[3] : a[2];
+  $('gfb').innerHTML = `<div class="fb ${ok ? 'r' : 'f'}" role="status">${ok ? (G.versuch ? 'Richtig – im zweiten Versuch!' : zufall(['Richtig!', 'Super!', 'Genau!', 'Prima!'])) : (msg || 'Leider falsch. So ist es richtig:')}<span class="sol"><b>${esc(gVoll(a))}</b></span>${erkl ? `<span class="sol">${erkl}</span>` : (!ok && t.tipp ? `<span class="sol">${esc(t.tipp)}</span>` : '')}</div>`;
+  gKnoepfe(); $('gok').focus({preventScroll: true}); $('gok').scrollIntoView({block: 'nearest'});
+}
+function gFertig(){
+  const th = gsess ? gsess.th : {}; gSpeichern();
+  $('gwhere').textContent = 'Fertig'; $('gpos').textContent = '';
+  const n = G.q.length, pct = Math.round(G.r / n * 100);
+  let h = `<div class="end"><div class="big">${G.r} / ${n}</div><p><b>${pct === 100 ? 'Perfekt!' : pct >= 80 ? 'Sehr gut!' : pct >= 50 ? 'Gut – da geht noch was.' : 'Weiter üben, das wird!'}</b></p>
+    <ul class="miss">${Object.entries(th).map(([id, [r, m]]) => `<li><b>${esc(THEMA(id).n)}</b><span>${r} / ${m}</span></li>`).join('')}</ul>`;
+  if (G.falsch.length) h += `<p class="hint">Sieh dir diese Sätze noch mal an:</p><ul class="miss">${G.falsch.map(x => `<li><b>${esc(gVoll(x.a))}</b></li>`).join('')}</ul><div class="row"><button class="btn no" id="gagain">Nur die falschen wiederholen</button></div>`;
+  h += '<div class="row"><button class="btn" id="gneu">Neue Runde</button><button class="btn alt" id="gback">Zur Auswahl</button></div></div>';
+  $('gbody').innerHTML = h; const falsch = G.falsch;
+  if ($('gagain')) $('gagain').addEventListener('click', () => gStart(shuffle(falsch.slice())));
+  $('gneu').addEventListener('click', () => gStart(gRunde())); $('gback').addEventListener('click', gZurueck);
+}
+
 renderUnits();
+renderGram();
+zeigeTab(store.get('tab', 'v'));
 }
 </script>
 </body>
