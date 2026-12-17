@@ -88,7 +88,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .satz{font-size:21px;line-height:1.9;font-weight:700;margin:0 0 6px;overflow-wrap:anywhere}
 .satz .verb{color:var(--blue);font-weight:500}.satz .leer{display:inline-block;width:3.5em;border-bottom:3px solid var(--blue)}
 .gap{width:9.5em;max-width:100%;font:700 19px Nunito,sans-serif;padding:5px 9px;border-radius:9px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);margin:2px 1px}
-.gap:focus{outline:3px solid var(--blue)}.gap:disabled{opacity:1}
+.gap.lang{width:100%;margin-top:8px}.schritt{display:block;width:100%;text-align:left;margin:6px 0}.gap:focus{outline:3px solid var(--blue)}.gap:disabled{opacity:1}
 .gut{border-color:var(--ok)!important;background:light-dark(#e3f5ea,#163524)!important;color:var(--ink)!important}.schlecht{border-color:var(--red)!important;background:light-dark(#fde7e6,#3a1918)!important;color:var(--ink)!important}
 .wahl{display:grid;gap:8px;margin-top:8px}
 .opt,.chip,.wo{border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 18px/1.3 Nunito,sans-serif;cursor:pointer;min-height:48px;padding:9px 14px;text-align:left}
@@ -130,6 +130,15 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 </section>
 
 <section id="gsetup" class="hide">
+  <details open><summary>Aufhol-Training: If-Sätze und Question tags <span class="n" id="gplanfort"></span></summary>
+    <p class="hint">Mach die Schritte der Reihe nach, am besten einen pro Tag. Ab 80 % ist ein Schritt geschafft.</p>
+    <div id="gplan"></div>
+    <details class="regel"><summary>Schreibaufgabe auf Papier (nach der Probearbeit)</summary>
+      <p><b>My dream weekend</b><br>Was würdest du an deinem Traumwochenende machen? Schreib mindestens 120 Wörter. Beginne so: <i>If I could plan my dream weekend, I would …</i></p>
+      <p><b>1. Planen (5 Minuten):</b> Notiere Stichwörter zu Who? Where? Morning? Afternoon? Evening? Why?</p>
+      <p><b>2. Schreiben:</b> Zu jedem Stichwort zwei Sätze. Bauplan: Zeitangabe, Komma, Person + would + Verb + Rest.<br>Hilfen: <i>First, we would … · After that, I would … · In the evening, we would … · because … · It would be great because …</i></p>
+      <p><b>3. Prüfen:</b> Steht in jedem Satz would + Verb? Hat jeder Satz eine Person (I, we, they)? Punkt am Ende, großer Anfangsbuchstabe? Nomen wie day und bus klein? Wörter zählen!</p></details>
+  </details>
   <h2>1. Welche Grammatik willst du üben?</h2>
   <p class="hint">Tippe auf eine Unit, um alle Themen zu wählen – oder hake nur einzelne an.</p>
   <div class="units" id="gunits"></div>
@@ -1226,7 +1235,12 @@ const THEMEN = [
 // ---------------- Kapitel 11–20 (nach Units einsortiert über u) ----------------
 const TAG_S = [['She','she',1],['Your brother','he',1],['Emma','she',1],['You','you',0],['Your parents','they',0],['We','we',0],['The twins','they',0]];
 const TAG_P = [['be','is','are','late'],['be','was','were','at home yesterday'],['can','can','can','swim'],['have','has','have','already eaten'],['will','will','will','be there tomorrow'],['should','should','should','go now']];
+const TAG_V = [['like','music'],['live','near here'],['play','hockey'],['speak','French'],['know','the answer'],['go','to our school'],['need','help'],['work','hard']];
 function tagAufgabe(){
+  if (Math.random() < .5){ // Vollverb ohne Hilfsverb → do/does/did
+    const [S, pr, sg] = zufall(TAG_S), [v, r] = zufall(TAG_V), past = Math.random() < .4, neg = Math.random() < .3, h = past ? 'did' : sg ? 'does' : 'do';
+    return ['L', `${S} ${neg ? h + "n't " + v : past ? pastForm(v) : sg ? sForm(v) : v} ${r}${past ? ' last year' : ''}, {${h}${neg ? '' : "n't"} ${pr}}?`, neg ? 'Aussage verneint → Frageanhängsel bejaht.' : past ? 'Kein Hilfsverb, simple past → didn\'t.' : 'Kein Hilfsverb, simple present → don\'t/doesn\'t.'];
+  }
   const [S, pr, sg] = zufall(TAG_S), p = zufall(TAG_P), x = sg ? p[1] : p[2], nt = {can:"can't", will:"won't"}[x] || x + "n't", neg = Math.random() < .5;
   return ['L', `${S} ${neg ? nt : x} ${p[3]}, {${neg ? x : nt} ${pr}}?`, neg ? 'Aussage verneint → Frageanhängsel bejaht.' : 'Aussage bejaht → Frageanhängsel verneint.'];
 }
@@ -1540,15 +1554,125 @@ THEMEN.push(
  ['L','You love me and I love you. We love {each other}.','gegenseitig → each other.']]}
 );
 
+// ---------------- If-Sätze und would: Training zu typischen Fehlern ----------------
+// Wenn-Teil|he/she/it?|Verb|Rest|Dann-Teil|Verb|Rest
+const IFS = `my parents|0|give|me some money|I|buy|a new helmet
+it|1|snow|tomorrow|we|build|a snowman
+Ben|1|phone|me tonight|I|tell|him the news
+we|0|miss|the bus|we|walk|home
+my sister|1|have|more time|she|learn|the guitar
+I|0|find|a purse|I|take|it to the police
+you|0|not hurry||we|be|late
+the shop|1|be|open|we|get|some ice cream
+our teacher|1|allow|it|we|play|football inside
+they|0|not win|the match|they|be|really sad
+Mia|1|come|over this evening|we|watch|a film
+I|0|see|a fox|I|not touch|it
+he|1|not practise||he|not pass|the test
+my friends|0|visit|me|I|make|pancakes for them
+we|0|have|a dog|I|go|for a walk every day
+the weather|1|not be|so bad|we|have|a picnic
+I|0|know|the answer|I|tell|you
+Dad|1|sell|his car|we|go|everywhere by bike
+she|1|forget|her lunch|I|give|her my sandwich
+you|0|eat|all those sweets|you|feel|sick`.split('\n').map(z => z.split('|'));
+function ifTeile(typ, x){
+  const [S, er, V, , , V2] = x, ich = S === 'I', neg = /^not /.test(V), v = V.replace('not ', ''), neg2 = /^not /.test(V2), v2 = V2.replace('not ', '');
+  const a = typ === 1 ? (v === 'be' ? (ich ? 'am' : er === '1' ? 'is' : 'are') + (neg ? "n't" : '') : neg ? (er === '1' ? "doesn't " : "don't ") + v : er === '1' ? sForm(v) : v)
+    : v === 'be' ? (neg ? "weren't" : 'were') + (er === '1' || ich ? (neg ? "|wasn't" : '|was') : '') : neg ? "didn't " + v : pastForm(v);
+  return [a.split('|'), (typ === 1 ? (neg2 ? "won't " : 'will ') : (neg2 ? "wouldn't " : 'would ')) + v2];
+}
+function ifAufgabe(typ, ganz){
+  const x = zufall(IFS), [S, , V, R, S2, V2, R2] = x, [A, B] = ifTeile(typ, x), r = R ? ' ' + R : '', r2 = R2 ? ' ' + R2 : '';
+  const e = (typ === 1 ? 'Typ 1: if + simple present, dann will + Infinitiv.' : 'Typ 2: if + simple past, dann would + Infinitiv.') + ' Steht der if-Satz vorne, kommt ein Komma.';
+  if (!ganz) return ['L', ` (Typ ${typ}) If ${S} {${A.join('|')}} (${V})${r}, ${S2} {${B}} (${V2})${r2}.`, e];
+  return ['L', ` (Typ ${typ}: ${S} – ${V}${R ? ' – ' + R : ''} / ${S2} – ${V2}${R2 ? ' – ' + R2 : ''}) {${A.map(a => `If ${S} ${a}${r}, ${S2} ${B}${r2}.`).join('|')}}`, e];
+}
+const TRAUM = ['go|skiing','have|a big party','meet|a famous singer','swim|with dolphins','listen|to loud music','buy|new snowboards','sleep|in a tree house','eat|pizza','take|the bus','watch|a film','climb|a mountain','play|games','visit|an old castle','ride|horses','try|a new sport','sing|songs'];
+function traumAufgabe(){
+  const [v, r] = zufall(TRAUM).split('|'), z = zufall(['In the morning','In the afternoon','In the evening','The next day']), S = zufall(['we','we','I','my friends']), e = 'Du stellst dir etwas nur vor → in jedem Satz would + Infinitiv.';
+  return Math.random() < .5 ? ['L', `${z}, ${S} {would ${v}} (${v}) ${r}.`, e] : ['L', ` (${z}, ${S} ${v} ${r}.) {${z}, ${S} would ${v} ${r}.}`, e];
+}
+THEMEN.push(
+{id:'would', u:1, k:'10', s:186, n:'Traumtext: überall would!', auf:'Du stellst dir einen Traumausflug vor. Schreibe den Satz oder das Verb mit would.',
+ tipp:'would + Infinitiv – in jedem Satz, nicht nur im ersten! Und nach would braucht es immer ein Verb: would go, would have …',
+ regel:`<p>Sollst du schreiben, was du in einem Traum <b>tun würdest</b>, steht in <b>jedem</b> Satz would:</p><p><i>In the morning, we <b>would go</b> skiing. Then we <b>would have</b> lunch. In the evening, we <b>would watch</b> a film.</i></p><p><b>Bauplan für jeden Satz:</b> Zeitangabe, + Person + would + Verb + Rest.</p><p><b>Zum Schluss prüfen:</b> Unterstreiche in jedem Satz das Verb. Steht would davor?</p>`,
+ gen:traumAufgabe, a:[
+ ['F','In the morning, we [go>would go|\'d go] to the beach.','In jedem Satz des Traumtexts: would + Verb.'],
+ ['F','I [would skiing>would go skiing|\'d go skiing] because it is fun.','Nach would fehlt das Verb: would go skiing.'],
+ ['F','After lunch, we would [going>go] for a walk.','Nach would steht der Infinitiv ohne -ing.'],
+ ['F','In the evening, we [will sit>would sit|\'d sit] around a fire.','Traum → would, nicht will.'],
+ ['F','On the bus, we would [listening>listen] to loud music.','Nach would steht der Infinitiv ohne -ing.'],
+ ['F','That [was>would be|\'d be] my perfect trip!','Es ist nur vorgestellt → would be.'],
+ ['L','We {would sleep} (sleep) in tents and {would have} (have) breakfast outside.','Beide Verben: would + Infinitiv.'],
+ ['L','My perfect day {would start} (start) at ten o\'clock.','would + Infinitiv.'],
+ ['L','We {wouldn\'t do} (not do) any homework.','Verneint: wouldn\'t + Infinitiv.'],
+ ['B','in the afternoon/,/we/would/try/a new sport/.','Zeitangabe, Komma, Person, would, Verb, Rest.'],
+ ['B','first/we/would/buy/some snacks/.','Nach first: Person, would, Verb, Rest.'],
+ ['B','we/would/take/the bus/home/.','Person, would, Verb, Rest.']]},
+{id:'ifmix', u:1, k:'9 / 10', s:184, n:'If-Sätze: Typ 1 oder Typ 2?', auf:'Typ 1 oder Typ 2? Schau dir den vorgegebenen Teil an und ergänze den anderen.',
+ tipp:'Die beiden Hälften gehören fest zusammen: simple present + will (Typ 1) oder simple past + would (Typ 2).',
+ regel:`<table><tr class="sec"><td></td><td>if-Satz</td><td>Hauptsatz</td></tr><tr><td>Typ 1: gut möglich</td><td>simple present<br><i>If it rains, …</i></td><td>will + Infinitiv<br><i>… we will stay here.</i></td></tr><tr><td>Typ 2: nur vorgestellt</td><td>simple past<br><i>If it rained, …</i></td><td>would + Infinitiv<br><i>… we would stay here.</i></td></tr></table><p><b>Trick 1:</b> Siehst du in einer Hälfte will, brauchst du in der anderen das simple present. Siehst du would, brauchst du das simple past.</p><p><b>Trick 2:</b> will und would stehen nie direkt nach if.</p>`, a:[
+ ['W','If I ___ a superhero, I would fly to school.',['were','am','will be'],'would im Hauptsatz → Typ 2 → simple past.'],
+ ['W','If it rains this afternoon, we ___ inside.',['will stay','would stay','stayed'],'rains = simple present → Typ 1 → will.'],
+ ['W','If we lived in Wales, we ___ Welsh.',['would learn','will learn','learned'],'lived = simple past → Typ 2 → would.'],
+ ['W','She will be late if she ___ now.',['doesn\'t leave','didn\'t leave','won\'t leave'],'will → Typ 1 → simple present im if-Satz.'],
+ ['W','I would call him if I ___ his number.',['knew','know','would know'],'would → Typ 2 → simple past im if-Satz.'],
+ ['W','If our teacher ___ it, we will play outside.',['allows','allowed','will allow'],'will → Typ 1 → simple present, he/she → -s.'],
+ ['W','„If we won the lottery, …“ – Wie geht es weiter?',['we would buy a boat.','we will buy a boat.','we bought a boat.'],'won = simple past → would.'],
+ ['W','„If you help me, …“ – Wie geht es weiter?',['I will help you too.','I would help you too.','I helped you too.'],'help = simple present → will.'],
+ ['L','If I {were|was} (be) taller, I would play basketball.','would → simple past im if-Satz.'],
+ ['L','If you don\'t eat now, you {will be} (be) hungry later.','don\'t eat = simple present → will.'],
+ ['L','If I met a film star, I {would ask} (ask) for a photo.','met = simple past → would.'],
+ ['L','If Sam {comes} (come) with us, we will have more fun.','will → simple present; Sam = he → -s.'],
+ ['L','We would move to Cardiff if Mum {found} (find) a job there.','would → simple past: find – found.'],
+ ['L','I won\'t go swimming if the water {is} (be) too cold.','won\'t → simple present im if-Satz.'],
+ ['F','If I were in London, I [will>would] go on the London Eye.','were = simple past → would.'],
+ ['F','If our teacher [will allow>allows] it, we will sing a song.','Nie will direkt im if-Satz → simple present.'],
+ ['F','If I moved to Scotland, I [learn>would learn|\'d learn] the bagpipes.','moved = simple past → would + Infinitiv.'],
+ ['F','If Tom calls, I [told>will tell|\'ll tell] him everything.','calls = simple present → will + Infinitiv.'],
+ ['F','If I [would meet>met] a ghost, I would run away.','Nie would direkt im if-Satz → simple past.']]},
+{id:'ifbau', u:1, k:'9 / 10', s:184, n:'If-Sätze aus Stichwörtern bauen', auf:'Bilde den If-Satz. Beachte, ob Typ 1 oder Typ 2 verlangt ist.',
+ tipp:'Geh in zwei Schritten vor: 1. if-Satz (Typ 1: simple present, Typ 2: simple past). 2. Komma, dann Person + will (Typ 1) oder would (Typ 2) + Infinitiv.',
+ regel:`<p>Aus Stichwörtern: <i>my family – move – to York / I – miss – my friends</i></p><p><b>Schritt 1:</b> If + Person + Verb in der richtigen Zeit<br>Typ 1: <i>If my family <b>moves</b> to York,</i><br>Typ 2: <i>If my family <b>moved</b> to York,</i></p><p><b>Schritt 2:</b> Person + will/would + Infinitiv<br>Typ 1: <i>I <b>will miss</b> my friends.</i><br>Typ 2: <i>I <b>would miss</b> my friends.</i></p><p><b>not:</b> Typ 1 don't/doesn't und won't · Typ 2 didn't und wouldn't</p>`,
+ gen:() => ifAufgabe(Math.random() < .4 ? 1 : 2, Math.random() < .5), a:[]},
+{id:'fallen', u:1, k:'Vokabeln', s:226, n:'Schwierige Wörter richtig schreiben', auf:'Welches englische Wort passt? Achte auf die Rechtschreibung.',
+ tipp:'Sprich das Wort leise auf Englisch und schreib dann so, wie es im Vokabelteil steht.',
+ regel:`<p>Wörter, die man leicht verwechselt oder falsch schreibt:</p><table><tr><td>breakfast</td><td>Frühstück (mittags: lunch)</td></tr><tr><td>to ski / to go skiing</td><td>Ski fahren (sky = Himmel)</td></tr><tr><td>maybe</td><td>vielleicht (May = Mai)</td></tr><tr><td>to study</td><td>lernen</td></tr><tr><td>to revise</td><td>überarbeiten; wiederholen</td></tr><tr><td>to manage</td><td>schaffen</td></tr><tr><td>to allow</td><td>erlauben</td></tr><tr><td>with · her · here</td><td>mit · ihr/sie · hier</td></tr></table>`, a:[
+ ['L','I always have {breakfast} (Frühstück) at seven o\'clock.','breakfast – ein Wort, hinten -fast.'],
+ ['L','In the {evening} (Abend), we watched the stars.','evening: even + ing.'],
+ ['L','My grandparents live in a small {village} (Dorf).','village – mit v am Anfang und -age am Ende.'],
+ ['L','Do you want to play {with} (mit) us?','with – am Ende th.'],
+ ['L','The music is too {loud} (laut).','loud – mit ou.'],
+ ['L','We {listen} (hören) to the radio every morning.','listen – das t hörst du nicht, schreibst es aber.'],
+ ['L','In winter, we go {skiing} (Ski fahren) in the Alps.','to ski → skiing. sky heißt Himmel.'],
+ ['L','Snowdon is a high {mountain} (Berg).','mountain – hinten -ain.'],
+ ['L','The film was great for {everybody} (alle, jeder).','everybody schreibt man zusammen.'],
+ ['L','{Maybe} (vielleicht) we can meet tomorrow.','maybe – ein Wort.'],
+ ['L','You need good {equipment} (Ausrüstung) for climbing.','equipment – ohne -s, denn es ist nicht zählbar.'],
+ ['L','My parents don\'t {allow} (erlauben) me to stay up late.','to allow sb. to do sth.'],
+ ['L','We tried to finish the puzzle, but we didn\'t {manage} (schaffen) it.','to manage = etwas schaffen.'],
+ ['L','Why don\'t you {come over} (vorbeikommen) after school?','to come over = vorbeikommen.'],
+ ['L','It isn\'t nice to {make fun of} (sich lustig machen über) other kids.','to make fun of sb.'],
+ ['L','Sometimes I {pretend} (so tun, als ob) to be asleep.','to pretend = so tun, als ob.'],
+ ['L','Everybody knew the song, so we could all {sing along} (mitsingen).','to sing along = mitsingen.'],
+ ['W','There\'s a test on Monday, so I have to ___ at the weekend.',['study','manage','allow'],'study = lernen.'],
+ ['W','Your text has lots of mistakes. Please ___ it.',['revise','pretend','study'],'revise = überarbeiten.'],
+ ['W','Which word means „Himmel“?',['sky','ski','skill'],'sky = Himmel, ski = Ski.'],
+ ['W','At 1 pm we have ___.',['lunch','breakfast','evening'],'lunch = Mittagessen, breakfast = Frühstück.']]}
+);
+
 // Zuordnung zu den Units (Reihenfolge wie im Unit-Teil des Buchs) mit den Übungen dort
 const GRAM_UNITS = [
  [['past','S. 15, Nr. 1'],['irr',''],['sp','S. 15, Nr. 2'],['tags','S. 16–17, Nr. 4–6'],['pprog','S. 25, Nr. 1–2'],['spvpp','S. 25, Nr. 2'],['state',''],['pastprog','S. 26, Nr. 3–4'],['pastvs','S. 26–27, Nr. 5–6']],
- [['going','S. 41, Nr. 1'],['will','S. 41, Nr. 1'],['fut',''],['if1','S. 41, Nr. 2–3'],['if2','S. 44–45, Nr. 1–5'],['pron',''],['poss',''],['one','S. 50, Nr. 2–3'],['zaehl','S. 207, a'],['quant','S. 51, Nr. 4']],
+ [['going','S. 41, Nr. 1'],['will','S. 41, Nr. 1'],['fut',''],['if1','S. 41, Nr. 2–3'],['if2','S. 44–45, Nr. 1–5'],['ifmix',''],['ifbau',''],['would',''],['fallen',''],['pron',''],['poss',''],['one','S. 50, Nr. 2–3'],['zaehl','S. 207, a'],['quant','S. 51, Nr. 4']],
  [['rel','S. 60, Nr. 2–3'],['contact','S. 61, Nr. 4–5'],['perf','S. 65, Nr. 1–2'],['perfvs','S. 66, Nr. 3'],['statepp','S. 66, Nr. 4'],['perfprog','S. 70, Nr. 1–2'],['forsince','S. 71, Nr. 3–5'],['perfpp',''],['wort',''],['grund','S. 76, Nr. 1–2']],
  [['modal','S. 88, Nr. 1–2'],['ersatz','S. 92, Nr. 1–2'],['past'],['irr'],['pperf','S. 98, Nr. 1–3']],
  [['reflex','S. 109, Nr. 1–3'],['each','S. 110, Nr. 4–5'],['passiv','S. 114–115, Nr. 1–4'],['aktpas','']]
 ].map((l, u) => l.map(([id, buch]) => Object.assign(THEMEN.find(t => t.id === id), buch === undefined ? {} : {u, buch}))); // ohne Seitenangabe = Wiederholung aus einer früheren Unit
 const GRAM_LISTE = [...new Set(GRAM_UNITS.flat())];
+// Aufhol-Training: [Name, Themen, Anzahl Aufgaben]; der letzte Schritt ist die Probearbeit (ohne Tipps)
+const PLAN = [['If-Sätze Typ 1 (will)',['if1']],['If-Sätze Typ 2 (would)',['if2']],['Typ 1 oder Typ 2?',['ifmix']],['Ganze If-Sätze bauen',['ifbau']],['Traumtext: überall would',['would']],['Question tags',['tags']],['Schwierige Wörter',['fallen']],['Probearbeit: alles gemischt, ohne Tipps',['if1','if2','ifmix','ifbau','would','tags','fallen'],20]];
 const THEMA = id => THEMEN.find(t => t.id === id);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1622,7 +1746,7 @@ let WARTESCHLANGE = [];
 try { WARTESCHLANGE = JSON.parse(localStorage.getItem('englisch-meldungen')||'[]') || []; } catch(e){ WARTESCHLANGE=[]; }
 function melde(x){
   let teile = '';
-  try { if (x.t === 'G') teile = Object.entries(x.th).map(([id, [r, n]]) => THEMA(id).n + ': ' + r + '/' + n).join('; '); else teile = UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).map(p => u.name.split(' \u2013')[0] + ' ' + p.name)).join(', '); } catch(e){}
+  try { if (x.t === 'G') teile = (x.plan === undefined ? '' : 'Aufhol-Training Schritt ' + (x.plan + 1) + ' – ') + Object.entries(x.th).map(([id, [r, n]]) => THEMA(id).n + ': ' + r + '/' + n).join('; '); else teile = UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).map(p => u.name.split(' \u2013')[0] + ' ' + p.name)).join(', '); } catch(e){}
   WARTESCHLANGE.push({d:x.d, uhr:uhrzeit(), s:x.s, n:x.n, r:x.r, art: x.t === 'G' ? 'Grammatik' : 'Vokabeln', details:teile});
   if(WARTESCHLANGE.length>200) WARTESCHLANGE = WARTESCHLANGE.slice(-200);
   try{ localStorage.setItem('englisch-meldungen', JSON.stringify(WARTESCHLANGE)); }catch(e){}
@@ -1675,7 +1799,7 @@ function report(rows, kn, total, tToday, tWeek, days){
   return `Englischtrainer \u2013 Bericht vom ${today().split('-').reverse().join('.')}\n` +
     `Heute ge\u00fcbt: ${mins(tToday)} Min.\nLetzte 7 Tage: ${mins(tWeek)} Min. an ${days} Tagen\nGekonnt: ${kn} von ${total} W\u00f6rtern\n\n` +
     rows.map(r => `${r.name}: ${r.k} / ${r.n}`).join('\n') +
-    '\n\nGrammatik (letzte 7 Tage):\n' + (gramWoche.map(x => `\u2022 ${x.t.n}: ${x.r} / ${x.n}`).join('\n') || 'noch nicht ge\u00fcbt') + (last ? `\n\nLetzte Runden:\n${last}` : '');
+    '\n\nAufhol-Training: ' + planFertig() + ' von ' + PLAN.length + ' Schritten geschafft\n\nGrammatik (letzte 7 Tage):\n' + (gramWoche.map(x => `\u2022 ${x.t.n}: ${x.r} / ${x.n}`).join('\n') || 'noch nicht ge\u00fcbt') + (last ? `\n\nLetzte Runden:\n${last}` : '');
 }
 function pickPool(){ return UNITS.flatMap(u => u.parts.filter(p => sel.has(p.id)).flatMap(p => p.words)); }
 
@@ -1873,13 +1997,24 @@ function renderGram(){
   $('gcount').textContent = l.length ? (l.length === 1 ? '1 Thema' : l.length + ' Themen') + ' ausgewählt – schwache Themen kommen öfter dran.' : 'Bitte mindestens ein Thema auswählen.';
   $('gstart').disabled = !l.length;
   $('gregeln').innerHTML = GRAM_LISTE.filter(t => gsel.has(t.id)).map(t => `<details class="regel"><summary>${esc(t.n)}</summary>${regelHtml(t)}${buchZeile(t)}</details>`).join('') || '<p class="hint">Wähle oben ein Thema aus.</p>';
-  store.set('gsel', [...gsel]);
+  store.set('gsel', [...gsel]); renderPlan();
 }
 $('gunits').addEventListener('click', e => { const b = e.target.closest('button.t'); if (!b) return;
   const ids = GRAM_UNITS[b.dataset.u].map(t => t.id), all = ids.every(i => gsel.has(i)); ids.forEach(i => all ? gsel.delete(i) : gsel.add(i)); renderGram(); });
 $('gunits').addEventListener('change', e => { const t = e.target.dataset.t; if (!t) return; e.target.checked ? gsel.add(t) : gsel.delete(t); renderGram(); });
 $('gamount').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === gopt.n));
 $('gamount').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gopt.n = b.dataset.v; $('gamount').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); store.set('gopt', gopt); });
+
+// Aufhol-Training
+let gplan = store.get('gplan', {}); // Schritt -> bestes Ergebnis in %
+const planFertig = () => PLAN.filter((x, i) => gplan[i] >= 80).length;
+function renderPlan(){
+  const next = PLAN.findIndex((x, i) => !(gplan[i] >= 80));
+  $('gplanfort').textContent = `· ${planFertig()} von ${PLAN.length} geschafft`;
+  $('gplan').innerHTML = PLAN.map((x, i) => `<button class="btn schritt ${i === next ? '' : 'alt'}" data-s="${i}">${gplan[i] >= 80 ? '✓' : i + 1 + '.'} ${esc(x[0])}${gplan[i] === undefined ? '' : ` (${gplan[i]} %)`}</button>`).join('');
+}
+const planStart = i => gStart(gRunde(new Set(PLAN[i][1]), PLAN[i][2] || 10), i);
+$('gplan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) planStart(+b.dataset.s); });
 
 // Reiter
 function zeigeTab(t){
@@ -1891,8 +2026,8 @@ function zeigeTab(t){
 $('tabV').addEventListener('click', () => zeigeTab('v')); $('tabG').addEventListener('click', () => zeigeTab('g'));
 
 // Runde zusammenstellen: Themen reihum, schwache Themen öfter; je Thema die am seltensten gestellten bzw. falsch beantworteten Aufgaben zuerst
-function gRunde(){
-  const ts = THEMEN.filter(t => gsel.has(t.id)), n = +gopt.n, benutzt = new Set(), out = [];
+function gRunde(ids = gsel, menge = gopt.n){
+  const ts = THEMEN.filter(t => ids.has(t.id)), n = +menge, benutzt = new Set(), out = [];
   let topf = [];
   while (out.length < n){
     if (!topf.length) topf = shuffle(ts.flatMap(t => { const p = gPct(t.id); return p !== null && p < 70 ? [t, t] : [t]; }));
@@ -1910,15 +2045,15 @@ function gRunde(){
   }
   return out;
 }
-function gStart(liste){
-  G = {q: liste, i: 0, r: 0, falsch: []};
-  gsess = {d: today(), s: 0, n: 0, r: 0, t: 'G', th: {}, last: Date.now()};
+function gStart(liste, schritt){
+  G = {q: liste, i: 0, r: 0, falsch: [], schritt, test: schritt === PLAN.length - 1};
+  gsess = {d: today(), s: 0, n: 0, r: 0, t: 'G', th: {}, plan: schritt, last: Date.now()};
   $('gsetup').classList.add('hide'); $('tabs').classList.add('hide'); $('gquiz').classList.remove('hide'); window.scrollTo(0, 0); gShow();
 }
 $('gstart').addEventListener('click', () => gStart(gRunde()));
 $('gquit').addEventListener('click', gZurueck);
 function gSpeichern(){
-  if (gsess && gsess.n){ const x = {d: gsess.d, s: Math.round(gsess.s), n: gsess.n, r: gsess.r, t: 'G', th: gsess.th}; log.push(x); if (log.length > 400) log = log.slice(-400); store.set('log', log); melde(x); }
+  if (gsess && gsess.n){ const x = {d: gsess.d, s: Math.round(gsess.s), n: gsess.n, r: gsess.r, t: 'G', th: gsess.th, plan: gsess.plan}; log.push(x); if (log.length > 400) log = log.slice(-400); store.set('log', log); melde(x); }
   gsess = null;
 }
 function gZurueck(){ gSpeichern(); G = null; $('gquiz').classList.add('hide'); $('tabs').classList.remove('hide'); $('gsetup').classList.remove('hide'); renderGram(); renderStats(); window.scrollTo(0, 0); }
@@ -1953,7 +2088,7 @@ function gShow(){
   if (!G) return;
   $('gprog').style.width = (G.i / G.q.length * 100) + '%';
   if (G.i >= G.q.length) return gFertig();
-  const {t, a} = G.q[G.i]; G.fertig = false; G.versuch = 0; G.satz = null; G.art = a[0];
+  const {t, a} = G.q[G.i]; G.fertig = false; G.versuch = G.test ? 1 : 0; G.satz = null; G.art = a[0];
   $('gwhere').textContent = 'Unit ' + (t.u + 1) + ' · ' + t.n; $('gpos').textContent = (G.i + 1) + ' / ' + G.q.length;
   let auf = t.auf, h = '';
   if (a[0] === 'L'){ h = gLueckenHtml(a[1]); }
@@ -1974,7 +2109,7 @@ function gShow(){
     h = `<p class="satz fehler">${G.woerter.map((w, i) => `<button class="wo" data-i="${i}">${esc(w[0] === '[' ? w.slice(1).split('>')[0] : w)}</button>`).join(' ')}</p>`;
   }
   $('gbody').innerHTML = `<div class="ga"><p class="auf" id="gauf">${esc(auf)}</p><form id="gform"><div id="gfrage">${h}</div><div id="gfb"></div><div class="row" id="gknoepfe"></div></form>
-    <details class="regel" id="ghilfe"><summary>Regel ansehen</summary>${regelHtml(t)}${buchZeile(t)}</details></div>`;
+    <details class="regel${G.test ? ' hide' : ''}" id="ghilfe"><summary>Regel ansehen</summary>${regelHtml(t)}${buchZeile(t)}</details></div>`;
   if (a[0] === 'B') gBauZeigen();
   gKnoepfe();
   $('gform').addEventListener('submit', e => { e.preventDefault(); gEnter(); });
@@ -1985,13 +2120,13 @@ function gLueckenHtml(s){
   G.teile = gTeile(s); let davor = '', n = 0;
   return '<p class="satz">' + G.teile.map(x => {
     if (x.txt !== undefined){ davor = /[.?!–,:→]\s*$/.test(x.txt) ? '' : (x.txt.replace(/\([^)]*\)/g, '').trim().split(' ').pop() || ''); return gText(x.txt); }
-    x.davor = davor; x.nr = n++; return `<input class="gap" data-n="${x.nr}" aria-label="Lücke ${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+    x.davor = davor; x.nr = n++; return `<input class="gap${x.loes[0].length > 24 ? ' lang' : ''}" data-n="${x.nr}" aria-label="Lücke ${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
   }).join('') + '</p>';
 }
 function gKnoepfe(){
   const nurTippen = G.art === 'W' || G.art === 'F';
   $('gknoepfe').innerHTML = G.fertig ? '<button type="submit" class="btn" id="gok">Weiter</button>' :
-    (nurTippen ? '' : `<button type="submit" class="btn" id="gok">${G.versuch ? 'Nochmal prüfen' : 'Prüfen'}</button>`) + '<button type="button" class="btn alt" id="gskip">Weiß ich nicht</button>';
+    (nurTippen ? '' : `<button type="submit" class="btn" id="gok">${G.versuch && !G.test ? 'Nochmal prüfen' : 'Prüfen'}</button>`) + '<button type="button" class="btn alt" id="gskip">Weiß ich nicht</button>';
   const s = $('gskip'); if (s) s.addEventListener('click', () => gAus(false, 'Hier die Lösung:'));
 }
 function gEnter(){
@@ -2061,20 +2196,22 @@ function gAus(ok, msg){
     if (!ok) gweak[k] = Math.min((gweak[k] || 0) + 1, 3); else if (gweak[k] && !G.versuch){ if (--gweak[k] <= 0) delete gweak[k]; } store.set('gweak', gweak); }
   if (ok) G.r++; else G.falsch.push(G.q[G.i]);
   const erkl = a[0] === 'W' ? a[3] : a[2];
-  $('gfb').innerHTML = `<div class="fb ${ok ? 'r' : 'f'}" role="status">${ok ? (G.versuch ? 'Richtig – im zweiten Versuch!' : zufall(['Richtig!', 'Super!', 'Genau!', 'Prima!'])) : (msg || 'Leider falsch. So ist es richtig:')}<span class="sol"><b>${esc(gVoll(a))}</b></span>${erkl ? `<span class="sol">${erkl}</span>` : (!ok && t.tipp ? `<span class="sol">${esc(t.tipp)}</span>` : '')}</div>`;
+  $('gfb').innerHTML = `<div class="fb ${ok ? 'r' : 'f'}" role="status">${ok ? (G.versuch && !G.test ? 'Richtig – im zweiten Versuch!' : zufall(['Richtig!', 'Super!', 'Genau!', 'Prima!'])) : (msg || 'Leider falsch. So ist es richtig:')}<span class="sol"><b>${esc(gVoll(a))}</b></span>${erkl ? `<span class="sol">${erkl}</span>` : (!ok && t.tipp ? `<span class="sol">${esc(t.tipp)}</span>` : '')}</div>`;
   gKnoepfe(); $('gok').focus({preventScroll: true}); $('gok').scrollIntoView({block: 'nearest'});
 }
 function gFertig(){
   const th = gsess ? gsess.th : {}; gSpeichern();
   $('gwhere').textContent = 'Fertig'; $('gpos').textContent = '';
-  const n = G.q.length, pct = Math.round(G.r / n * 100);
+  const n = G.q.length, pct = Math.round(G.r / n * 100), schritt = G.schritt;
+  if (schritt !== undefined){ gplan[schritt] = Math.max(gplan[schritt] || 0, pct); store.set('gplan', gplan); }
   let h = `<div class="end"><div class="big">${G.r} / ${n}</div><p><b>${pct === 100 ? 'Perfekt!' : pct >= 80 ? 'Sehr gut!' : pct >= 50 ? 'Gut – da geht noch was.' : 'Weiter üben, das wird!'}</b></p>
+    ${schritt === undefined ? '' : `<p>${pct >= 80 ? 'Schritt ' + (schritt + 1) + ' geschafft!' : 'Schritt ' + (schritt + 1) + ': Ab 80 % ist er geschafft. Sieh dir die Fehler an und versuch es noch mal.'}</p>`}
     <ul class="miss">${Object.entries(th).map(([id, [r, m]]) => `<li><b>${esc(THEMA(id).n)}</b><span>${r} / ${m}</span></li>`).join('')}</ul>`;
   if (G.falsch.length) h += `<p class="hint">Sieh dir diese Sätze noch mal an:</p><ul class="miss">${G.falsch.map(x => `<li><b>${esc(gVoll(x.a))}</b></li>`).join('')}</ul><div class="row"><button class="btn no" id="gagain">Nur die falschen wiederholen</button></div>`;
   h += '<div class="row"><button class="btn" id="gneu">Neue Runde</button><button class="btn alt" id="gback">Zur Auswahl</button></div></div>';
   $('gbody').innerHTML = h; const falsch = G.falsch;
   if ($('gagain')) $('gagain').addEventListener('click', () => gStart(shuffle(falsch.slice())));
-  $('gneu').addEventListener('click', () => gStart(gRunde())); $('gback').addEventListener('click', gZurueck);
+  $('gneu').addEventListener('click', () => schritt === undefined ? gStart(gRunde()) : planStart(schritt)); $('gback').addEventListener('click', gZurueck);
 }
 
 renderUnits();
