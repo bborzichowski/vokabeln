@@ -1237,6 +1237,8 @@ function passivAufgabe(){
   return ['L', art === '?' ? `{${be}} ${S} {${pp}} (${v}) ${z}?` : `${gross(S)} {${be}${art === '-' ? "n't" : ''} ${pp}} (${art === '-' ? 'not ' : ''}${v}) ${z}.`, e];
 }
 const PRON = [['I','me','my','mine','myself','ich'],['you','you','your','yours','yourself','du'],['he','him','his','his','himself','er'],['she','her','her','hers','herself','sie, Einzahl'],['we','us','our','ours','ourselves','wir'],['they','them','their','theirs','themselves','sie, Mehrzahl']];
+const ZW = ['boy|Junge','girl|Mädchen','friend|Freund','apple|Apfel','egg|Ei','book|Buch','clock|Uhr','frog|Frosch','monkey|Affe','house|Haus','mountain|Berg','planet|Planet','situation|Situation','ticket|Fahrkarte','question|Frage','bottle|Flasche','mistake|Fehler','chair|Stuhl'];
+const UW = ['homework|Hausaufgaben','money|Geld','information|Informationen','furniture|Möbel','advice|Rat','equipment|Ausrüstung','luggage|Gepäck','snow|Schnee','sand|Sand','air|Luft','blood|Blut','beef|Rindfleisch','bread|Brot','milk|Milch','gold|Gold','luck|Glück','fun|Spaß','music|Musik','rain|Regen','weather|Wetter'];
 const ZAEHL = ['apples','friends','photos','bottles','books','eggs','tourists','songs','coins'], UNZ = ['milk','money','time','sugar','information','water','homework','bread','luggage'];
 THEMEN.push(
 {id:'tags', u:0, k:'17', s:200, n:'Question tags (Frageanhängsel)', auf:'Ergänze das passende Frageanhängsel.',
@@ -1314,6 +1316,17 @@ THEMEN.push(
  ['W','Bei welchem Nomen kannst du one nicht benutzen?',['milk','book','cat','ticket'],'milk ist nicht zählbar.'],
  ['W','Those cakes look great. I\'ll take the two small ___.',['ones','one','one\'s'],'two → Mehrzahl → ones.'],
  ['F','I like the green socks more than the blue [one>ones].','socks = Mehrzahl → ones.']]},
+{id:'zaehl', u:1, k:'20', s:206, n:'countable oder uncountable?', auf:'countable (zählbar) oder uncountable (nicht zählbar)?',
+ tipp:'Probier es auf Englisch: one …, two …? Geht das, ist das Wort zählbar.',
+ regel:`<p><b>Countable (zählbar):</b> Du kannst a/an oder eine Zahl davorsetzen, und es gibt eine Mehrzahl – <i>a boy, two boys</i></p><p><b>Uncountable (nicht zählbar):</b> kein a/an, keine Zahl, keine Mehrzahl – <i>milk, money, snow</i></p><p><b>Vorsicht, anders als im Deutschen:</b> information, homework, advice (Rat), furniture (Möbel), equipment (Ausrüstung) und luggage (Gepäck) sind nicht zählbar – also nie mit -s!</p><p><b>Und money?</b> Zählen kannst du nur pounds oder coins, nicht „one money, two moneys“.</p>`,
+ gen:() => { const z = Math.random() < .5, [w, d] = zufall(z ? ZW : UW).split('|'); return ['W', `<b>${w}</b> (${d})`, z ? ['countable','uncountable'] : ['uncountable','countable'], z ? `Du kannst sagen: one ${w}, two … → countable.` : `„one ${w}, two …“ geht nicht → uncountable.`]; }, a:[
+ ['W','Welches Wort ist uncountable?',['furniture','chair','table','lamp'],'furniture (Möbel) hat im Englischen keine Mehrzahl.'],
+ ['W','Welches Wort ist uncountable?',['money','coin','pound','purse'],'Zählen kannst du nur coins oder pounds, nicht money.'],
+ ['W','Welches Wort ist countable?',['monkey','money','milk','music'],'one monkey, two monkeys → countable.'],
+ ['W','Welches Wort ist countable?',['mountain','snow','sand','air'],'one mountain, two mountains → countable.'],
+ ['W','Vor welchem Wort kann a/an stehen?',['egg','bread','homework','luck'],'an egg → countable.'],
+ ['F','Can you give me some [informations>information] about the castle?','information ist nicht zählbar → kein -s.'],
+ ['F','Dad has bought some new [furnitures>furniture] for the garden.','furniture ist nicht zählbar → kein -s.']]},
 {id:'quant', u:1, k:'20', s:206, n:'much, many, a few, a little …', auf:'Wähle die passende Mengenangabe.',
  tipp:'Kann man es zählen (one, two, three …)? → many, several, a few. Nicht zählbar (milk, time, money)? → much, a little.',
  regel:`<p><b>Zählbar (Mehrzahl):</b> many (viele), several (mehrere), a few (ein paar) – <i>many friends</i></p><p><b>Nicht zählbar:</b> much (viel), a little (ein bisschen) – <i>much time</i></p><p><b>Beides:</b> some, a lot of / lots of</p><p>In Verneinungen und Fragen meist much/many, in bejahten Sätzen eher a lot of.</p><p><b>Vorsicht:</b> <i>a few</i> = ein paar, aber <i>few</i> = wenige; <i>a little</i> = ein bisschen, aber <i>little</i> = wenig</p>`,
@@ -1330,6 +1343,11 @@ THEMEN.push(
  ['W','___ people came to the concert, so the band was sad.',['Few','A few','Little'],'few = wenige, nicht viele.'],
  ['W','Dad gave me ___ money for an ice cream.',['a little','a few','several'],'money ist nicht zählbar; a little = etwas.'],
  ['W','Welche Angabe passt zu zählbaren und nicht zählbaren Nomen?',['a lot of','many','much','several'],'a lot of cheese / a lot of friends – beides geht.'],
+ ['W','There isn\'t ___ furniture in my room.',['much','many','a few'],'furniture ist nicht zählbar → much.'],
+ ['W','I only need ___ eggs for the pancakes.',['a few','a little','much'],'eggs kann man zählen → a few.'],
+ ['W','We had so ___ fun at the beach!',['much','many','few'],'fun ist nicht zählbar → much.'],
+ ['W','You\'ve made too ___ mistakes.',['many','much','little'],'mistakes kann man zählen → too many.'],
+ ['W','The guide gave us ___ information about the castle.',['a lot of','many','a few'],'information ist nicht zählbar; a lot of passt immer.'],
  ['F','We need [a few>a little|some] water for the plants.','water ist nicht zählbar → a little.'],
  ['F','How [much>many] eggs do you need for the cake?','eggs kann man zählen → many.'],
  ['F','I don\'t have [many>much] homework today.','homework ist nicht zählbar → much.']]},
@@ -1525,11 +1543,12 @@ THEMEN.push(
 // Zuordnung zu den Units (Reihenfolge wie im Unit-Teil des Buchs) mit den Übungen dort
 const GRAM_UNITS = [
  [['past','S. 15, Nr. 1'],['irr',''],['sp','S. 15, Nr. 2'],['tags','S. 16–17, Nr. 4–6'],['pprog','S. 25, Nr. 1–2'],['spvpp','S. 25, Nr. 2'],['state',''],['pastprog','S. 26, Nr. 3–4'],['pastvs','S. 26–27, Nr. 5–6']],
- [['going','S. 41, Nr. 1'],['will','S. 41, Nr. 1'],['fut',''],['if1','S. 41, Nr. 2–3'],['if2','S. 44–45, Nr. 1–5'],['pron',''],['poss',''],['one','S. 50, Nr. 2–3'],['quant','S. 51, Nr. 4']],
+ [['going','S. 41, Nr. 1'],['will','S. 41, Nr. 1'],['fut',''],['if1','S. 41, Nr. 2–3'],['if2','S. 44–45, Nr. 1–5'],['pron',''],['poss',''],['one','S. 50, Nr. 2–3'],['zaehl','S. 207, a'],['quant','S. 51, Nr. 4']],
  [['rel','S. 60, Nr. 2–3'],['contact','S. 61, Nr. 4–5'],['perf','S. 65, Nr. 1–2'],['perfvs','S. 66, Nr. 3'],['statepp','S. 66, Nr. 4'],['perfprog','S. 70, Nr. 1–2'],['forsince','S. 71, Nr. 3–5'],['perfpp',''],['wort',''],['grund','S. 76, Nr. 1–2']],
- [['modal','S. 88, Nr. 1–2'],['ersatz','S. 92, Nr. 1–2'],['pperf','S. 98, Nr. 1–3']],
+ [['modal','S. 88, Nr. 1–2'],['ersatz','S. 92, Nr. 1–2'],['past'],['irr'],['pperf','S. 98, Nr. 1–3']],
  [['reflex','S. 109, Nr. 1–3'],['each','S. 110, Nr. 4–5'],['passiv','S. 114–115, Nr. 1–4'],['aktpas','']]
-].map((l, u) => l.map(([id, buch]) => Object.assign(THEMEN.find(t => t.id === id), {u, buch})));
+].map((l, u) => l.map(([id, buch]) => Object.assign(THEMEN.find(t => t.id === id), buch === undefined ? {} : {u, buch}))); // ohne Seitenangabe = Wiederholung aus einer früheren Unit
+const GRAM_LISTE = [...new Set(GRAM_UNITS.flat())];
 const THEMA = id => THEMEN.find(t => t.id === id);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1569,7 +1588,7 @@ function renderUnits(){
 let gramWoche = [];
 function gramSeit(ab){
   const g = {}; log.filter(x => x.t === 'G' && x.d >= ab).forEach(x => Object.entries(x.th || {}).forEach(([id, [r, n]]) => { const y = g[id] || (g[id] = [0, 0]); y[0] += r; y[1] += n; }));
-  return GRAM_UNITS.flat().filter(t => g[t.id]).map(t => ({t, r: g[t.id][0], n: g[t.id][1]}));
+  return GRAM_LISTE.filter(t => g[t.id]).map(t => ({t, r: g[t.id][0], n: g[t.id][1]}));
 }
 function gramStatHtml(){
   return '<p style="margin:14px 0 4px"><b>Grammatik in den letzten 7 Tagen</b></p>' + (gramWoche.length ? gramWoche.map(x => `<div class="ub gr"><span>${esc(x.t.n)}</span><span class="tr"><i style="width:${Math.round(100 * x.r / x.n)}%"></i></span><span class="v">${x.r} / ${x.n}</span></div>`).join('') : '<p class="hint">Noch nicht geübt.</p>');
@@ -1848,12 +1867,12 @@ function renderGram(){
   $('gunits').innerHTML = GRAM_UNITS.map((ts, ui) => {
     const all = ts.every(t => gsel.has(t.id)), some = ts.some(t => gsel.has(t.id));
     return `<div class="u ${some ? 'on' : ''}"><button class="t" data-u="${ui}">${esc(UNITS[ui].name)} <span class="n">· ${ts.length} Themen ${all ? '✓' : ''}</span></button>` +
-      ts.map(t => { const p = gPct(t.id); return `<label><input type="checkbox" data-t="${t.id}" ${gsel.has(t.id) ? 'checked' : ''}> <span>${esc(t.n)}${p === null ? '' : ` <span class="n">(${p} %${gSitzt(t.id) ? ' ✓' : ''})</span>`}</span></label>`; }).join('') + '</div>';
+      ts.map(t => { const p = gPct(t.id); return `<label><input type="checkbox" data-t="${t.id}" ${gsel.has(t.id) ? 'checked' : ''}> <span>${esc(t.n)}${t.u !== ui ? ' <span class="n">Wiederholung</span>' : ''}${p === null ? '' : ` <span class="n">(${p} %${gSitzt(t.id) ? ' ✓' : ''})</span>`}</span></label>`; }).join('') + '</div>';
   }).join('');
   const l = THEMEN.filter(t => gsel.has(t.id));
   $('gcount').textContent = l.length ? (l.length === 1 ? '1 Thema' : l.length + ' Themen') + ' ausgewählt – schwache Themen kommen öfter dran.' : 'Bitte mindestens ein Thema auswählen.';
   $('gstart').disabled = !l.length;
-  $('gregeln').innerHTML = GRAM_UNITS.flat().filter(t => gsel.has(t.id)).map(t => `<details class="regel"><summary>${esc(t.n)}</summary>${regelHtml(t)}${buchZeile(t)}</details>`).join('') || '<p class="hint">Wähle oben ein Thema aus.</p>';
+  $('gregeln').innerHTML = GRAM_LISTE.filter(t => gsel.has(t.id)).map(t => `<details class="regel"><summary>${esc(t.n)}</summary>${regelHtml(t)}${buchZeile(t)}</details>`).join('') || '<p class="hint">Wähle oben ein Thema aus.</p>';
   store.set('gsel', [...gsel]);
 }
 $('gunits').addEventListener('click', e => { const b = e.target.closest('button.t'); if (!b) return;
