@@ -130,7 +130,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 </section>
 
 <section id="gsetup" class="hide">
-  <details open><summary>Aufhol-Training: If-Sätze und Question tags <span class="n" id="gplanfort"></span></summary>
+  <details open><summary>Aufhol-Training: Fehler aus den Klassenarbeiten <span class="n" id="gplanfort"></span></summary>
     <p class="hint">Mach die Schritte der Reihe nach, am besten einen pro Tag. Ab 80 % ist ein Schritt geschafft.</p>
     <div id="gplan"></div>
     <details class="regel"><summary>Schreibaufgabe auf Papier (nach der Probearbeit)</summary>
@@ -844,6 +844,8 @@ const verbAufgabe = n => { const x = zufall(IRR), g = s => '{' + s.replace(/\//g
   const a1 = x[0] === 'be' ? '{was/were|was|were|was were}' : g(x[1]);
   return n === 2 ? ['L', `${x[0]} → simple past: ${a1}`, `${x[0]} – <b>${x[1]}</b> – ${x[2]} = ${x[3]}`]
                  : ['L', `${x[0]} (${x[3]}) – ${a1} – ${g(x[2])}`, `${x[0]} – <b>${x[1]}</b> – <b>${x[2]}</b>`]; };
+const WW_S = [['a man',1],['my dog',1],['Emma',1],['the film',1],['I',1],['he',1],['the weather',1],['our teacher',1],['two girls',0],['my parents',0],['we',0],['you',0],['they',0],['the kids',0],['people',0],['the shops',0],['Tom and Lucy',0]];
+const WW_P = ['playing football in the park','waiting for the bus','very tired after the trip','late for school','at home yesterday','reading in the library','feeding the birds','really happy','drawing pictures','in London last week'];
 const FOR = ['a week','two hours','ages','a long time','five minutes','six months','three years','a few days','a while','half an hour','ten weeks'];
 const SINCE = ['2019','yesterday','Monday','last summer','8 o’clock','this morning','my last birthday','Christmas','I was six','we moved here','the end of the holidays','March'];
 
@@ -986,6 +988,26 @@ const THEMEN = [
  ['F','They [was>were] waiting in front of the cinema.','they → were.'],
  ['F','At 8 o\'clock I was [have>having] breakfast.','Nach was steht hier die -ing-Form.'],
  ['F','[Did>Were] you sleeping when I phoned?','Mit -ing-Form: Were you sleeping?']]},
+{id:'waswere', u:0, k:'3.1 / 3.2', s:172, n:'was oder were?', auf:'was oder were? Achte darauf, wer oder was es ist.',
+ tipp:'Eine Person oder Sache (I, he, she, it, a man, my dog, the food) → was. Mehrere (you, we, they, two girls, my parents, people) → were.',
+ regel:`<p><b>was</b> bei I, he, she, it und bei <b>einer</b> Person oder Sache: <i>a man was, my dog was, the film was</i></p><p><b>were</b> bei you, we, they und bei <b>mehreren</b>: <i>two girls were, my parents were, the attractions were</i></p><p><b>Vorsicht:</b> people und children sind Mehrzahl → were.</p><p>Verneint: wasn't / weren't</p>`,
+ gen:() => { const [S, sg] = zufall(WW_S), neg = Math.random() < .3; return ['L', `${gross(S)} {${sg ? 'was' : 'were'}${neg ? "n't" : ''}} ${zufall(WW_P)}.`, sg ? `${S} = eine Person oder Sache → was.` : S === 'you' ? 'you → immer were.' : `${S} = mehrere → were.`]; }, a:[
+ ['L','A man {was} playing the guitar.','a man = eine Person → was.'],
+ ['L','Two people {were} drawing pictures.','two people = mehrere → were.'],
+ ['L','We {were} on the London Eye when it started to rain.','we → were.'],
+ ['L','The attractions {were} not so bad.','the attractions = Mehrzahl → were.'],
+ ['L','It {was} so good!','it → was.'],
+ ['L','The children {were} running in the park.','children = Mehrzahl → were.'],
+ ['L','A young woman {was} taking her dog for a walk.','eine Person → was.'],
+ ['L','The museums {were} boring, but the boat tour {was} great.','museums = Mehrzahl → were; the boat tour = eine Sache → was.'],
+ ['L','{Were} you at home yesterday?','you → were.'],
+ ['L','Why {was} Luke screaming?','Luke = eine Person → was.'],
+ ['F','We [was>were] in a small room with my parents.','we → were.'],
+ ['F','The food in the hotel [were>was] terrible.','the food = eine Sache → was.'],
+ ['F','My parents [was>were] very angry.','my parents = Mehrzahl → were.'],
+ ['F','I [were>was] reading when Luke started to scream.','I → was.'],
+ ['W','People ___ waiting everywhere.',['were','was'],'people ist Mehrzahl → were.'],
+ ['W','My friend and I ___ very hungry.',['were','was'],'my friend and I = wir → were.']]},
 {id:'pastvs', u:0, k:'4.1', s:174, n:'Simple past oder past progressive?', auf:'Simple past oder past progressive? Entscheide und setze ein.',
  tipp:'Was lief gerade? → was/were + -ing. Was passierte dann plötzlich (neue Handlung)? → simple past.',
  regel:`<p><b>Past progressive:</b> Das war gerade im Gange (der Hintergrund).</p><p><b>Simple past:</b> Das passierte dann (neue, abgeschlossene Handlung).</p><p><i>We <b>were having</b> dinner when the phone <b>rang</b>.</i><br>Wir aßen gerade, als das Telefon klingelte.</p><p><b>while</b> + meist past progressive · <b>when</b> + meist simple past</p>`, a:[
@@ -1256,7 +1278,7 @@ const UW = ['homework|Hausaufgaben','money|Geld','information|Informationen','fu
 const ZAEHL = ['apples','friends','photos','bottles','books','eggs','tourists','songs','coins'], UNZ = ['milk','money','time','sugar','information','water','homework','bread','luggage'];
 THEMEN.push(
 {id:'tags', u:0, k:'17', s:200, n:'Question tags (Frageanhängsel)', auf:'Ergänze das passende Frageanhängsel.',
- tipp:'Aussage bejaht → Anhängsel verneint und umgekehrt. Hilfsverb übernehmen; ohne Hilfsverb nimmst du don\'t/doesn\'t/didn\'t. Am Ende steht ein Personalpronomen.',
+ tipp:'In drei Schritten: 1. Hilfsverb im Satz suchen (is, are, was, can, will, should …), sonst do/does/did. 2. Umdrehen: bejaht → verneint, verneint → bejaht. 3. Wer? Passendes Pronomen (he, she, it, we, you, they) – nicht immer it!',
  regel:`<p>„…, nicht wahr?“ / „…, oder?“ heißt im Englischen: <b>Hilfsverb + Personalpronomen</b>.</p><p>Aussage <b>bejaht</b> → Anhängsel <b>verneint</b>: <i>She is nice, isn't she?</i></p><p>Aussage <b>verneint</b> → Anhängsel <b>bejaht</b>: <i>He can't swim, can he?</i></p><p><b>Kein Hilfsverb</b> im Satz? Dann don't / doesn't / didn't: <i>You live here, don't you?</i></p>`,
  gen:tagAufgabe, a:[
  ['L','It\'s cold today, {isn\'t it}?','It is … → isn\'t it?'],
@@ -1271,6 +1293,14 @@ THEMEN.push(
  ['L','Ben has got a sister, {hasn\'t he}?','has got → hasn\'t he?'],
  ['L','Your parents weren\'t angry, {were they}?','Your parents = they; verneint → were they?'],
  ['L','Lucy left early, {didn\'t she}?','left = simple past ohne Hilfsverb → didn\'t she?'],
+ ['L','Big Ben rang for the first time in 1859, {didn\'t it}?','rang = Vollverb im simple past → didn\'t it?'],
+ ['L','Lots of people call the tower „Big Ben“, {don\'t they}?','call = Vollverb, lots of people = they → don\'t they?'],
+ ['L','Tours for kids are free, {aren\'t they}?','are → aren\'t; tours = they.'],
+ ['L','You should book early, {shouldn\'t you}?','should → shouldn\'t you?'],
+ ['L','We will have a great view, {won\'t we}?','will → won\'t we?'],
+ ['L','Tourists cannot climb the tower, {can they}?','cannot = verneint → can they?'],
+ ['L','Big Ben is a bell, {isn\'t it}?','is → isn\'t it?'],
+ ['W','Lots of people call it „Big Ben“, ___',['don\'t they?','aren\'t it?','doesn\'t it?','isn\'t it?'],'Vollverb call, Mehrzahl → don\'t they?'],
  ['W','You\'ve been here before, ___',['haven\'t you?','don\'t you?','have you?','aren\'t you?'],'You\'ve = You have → haven\'t you?'],
  ['W','The twins live next door, ___',['don\'t they?','aren\'t they?','do they?','doesn\'t it?'],'Kein Hilfsverb, they → don\'t they?'],
  ['F','She isn\'t ill, [isn\'t>is] she?','Aussage verneint → Anhängsel bejaht.'],
@@ -1664,7 +1694,7 @@ THEMEN.push(
 
 // Zuordnung zu den Units (Reihenfolge wie im Unit-Teil des Buchs) mit den Übungen dort
 const GRAM_UNITS = [
- [['past','S. 15, Nr. 1'],['irr',''],['sp','S. 15, Nr. 2'],['tags','S. 16–17, Nr. 4–6'],['pprog','S. 25, Nr. 1–2'],['spvpp','S. 25, Nr. 2'],['state',''],['pastprog','S. 26, Nr. 3–4'],['pastvs','S. 26–27, Nr. 5–6']],
+ [['past','S. 15, Nr. 1'],['irr',''],['sp','S. 15, Nr. 2'],['tags','S. 16–17, Nr. 4–6'],['pprog','S. 25, Nr. 1–2'],['spvpp','S. 25, Nr. 2'],['state',''],['pastprog','S. 26, Nr. 3–4'],['waswere',''],['pastvs','S. 26–27, Nr. 5–6']],
  [['going','S. 41, Nr. 1'],['will','S. 41, Nr. 1'],['fut',''],['if1','S. 41, Nr. 2–3'],['if2','S. 44–45, Nr. 1–5'],['ifmix',''],['ifbau',''],['would',''],['fallen',''],['pron',''],['poss',''],['one','S. 50, Nr. 2–3'],['zaehl','S. 207, a'],['quant','S. 51, Nr. 4']],
  [['rel','S. 60, Nr. 2–3'],['contact','S. 61, Nr. 4–5'],['perf','S. 65, Nr. 1–2'],['perfvs','S. 66, Nr. 3'],['statepp','S. 66, Nr. 4'],['perfprog','S. 70, Nr. 1–2'],['forsince','S. 71, Nr. 3–5'],['perfpp',''],['wort',''],['grund','S. 76, Nr. 1–2']],
  [['modal','S. 88, Nr. 1–2'],['ersatz','S. 92, Nr. 1–2'],['past'],['irr'],['pperf','S. 98, Nr. 1–3']],
@@ -1672,7 +1702,7 @@ const GRAM_UNITS = [
 ].map((l, u) => l.map(([id, buch]) => Object.assign(THEMEN.find(t => t.id === id), buch === undefined ? {} : {u, buch}))); // ohne Seitenangabe = Wiederholung aus einer früheren Unit
 const GRAM_LISTE = [...new Set(GRAM_UNITS.flat())];
 // Aufhol-Training: [Name, Themen, Anzahl Aufgaben]; der letzte Schritt ist die Probearbeit (ohne Tipps)
-const PLAN = [['If-Sätze Typ 1 (will)',['if1']],['If-Sätze Typ 2 (would)',['if2']],['Typ 1 oder Typ 2?',['ifmix']],['Ganze If-Sätze bauen',['ifbau']],['Traumtext: überall would',['would']],['Question tags',['tags']],['Schwierige Wörter',['fallen']],['Probearbeit: alles gemischt, ohne Tipps',['if1','if2','ifmix','ifbau','would','tags','fallen'],20]];
+const PLAN = [['tags','Question tags',['tags']],['waswere','was oder were?',['waswere']],['pastvs','Simple past oder past progressive?',['pastvs','pastprog']],['if1','If-Sätze Typ 1 (will)',['if1']],['if2','If-Sätze Typ 2 (would)',['if2']],['ifmix','Typ 1 oder Typ 2?',['ifmix']],['ifbau','Ganze If-Sätze bauen',['ifbau']],['would','Traumtext: überall would',['would']],['fallen','Schwierige Wörter',['fallen']],['test','Probearbeit: alles gemischt, ohne Tipps',['tags','waswere','pastvs','if1','if2','ifmix','ifbau','would','fallen'],20]];
 const THEMA = id => THEMEN.find(t => t.id === id);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2006,14 +2036,14 @@ $('gamount').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.
 $('gamount').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gopt.n = b.dataset.v; $('gamount').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); store.set('gopt', gopt); });
 
 // Aufhol-Training
-let gplan = store.get('gplan', {}); // Schritt -> bestes Ergebnis in %
-const planFertig = () => PLAN.filter((x, i) => gplan[i] >= 80).length;
+let gplan = (() => { const g = store.get('gplan', {}), alt = ['if1','if2','ifmix','ifbau','would','tags','fallen'], n = {}; Object.entries(g).forEach(([k, v]) => { const id = /^\d+$/.test(k) ? alt[k] : k; if (id) n[id] = v; }); return n; })(); // Schritt-ID -> bestes Ergebnis in %
+const planFertig = () => PLAN.filter(x => gplan[x[0]] >= 80).length;
 function renderPlan(){
-  const next = PLAN.findIndex((x, i) => !(gplan[i] >= 80));
+  const next = PLAN.findIndex(x => !(gplan[x[0]] >= 80));
   $('gplanfort').textContent = `· ${planFertig()} von ${PLAN.length} geschafft`;
-  $('gplan').innerHTML = PLAN.map((x, i) => `<button class="btn schritt ${i === next ? '' : 'alt'}" data-s="${i}">${gplan[i] >= 80 ? '✓' : i + 1 + '.'} ${esc(x[0])}${gplan[i] === undefined ? '' : ` (${gplan[i]} %)`}</button>`).join('');
+  $('gplan').innerHTML = PLAN.map((x, i, _, g = gplan[x[0]]) => `<button class="btn schritt ${i === next ? '' : 'alt'}" data-s="${i}">${g >= 80 ? '✓' : i + 1 + '.'} ${esc(x[1])}${g === undefined ? '' : ` (${g} %)`}</button>`).join('');
 }
-const planStart = i => gStart(gRunde(new Set(PLAN[i][1]), PLAN[i][2] || 10), i);
+const planStart = i => gStart(gRunde(new Set(PLAN[i][2]), PLAN[i][3] || 10), i);
 $('gplan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) planStart(+b.dataset.s); });
 
 // Reiter
@@ -2203,7 +2233,7 @@ function gFertig(){
   const th = gsess ? gsess.th : {}; gSpeichern();
   $('gwhere').textContent = 'Fertig'; $('gpos').textContent = '';
   const n = G.q.length, pct = Math.round(G.r / n * 100), schritt = G.schritt;
-  if (schritt !== undefined){ gplan[schritt] = Math.max(gplan[schritt] || 0, pct); store.set('gplan', gplan); }
+  if (schritt !== undefined){ gplan[PLAN[schritt][0]] = Math.max(gplan[PLAN[schritt][0]] || 0, pct); store.set('gplan', gplan); }
   let h = `<div class="end"><div class="big">${G.r} / ${n}</div><p><b>${pct === 100 ? 'Perfekt!' : pct >= 80 ? 'Sehr gut!' : pct >= 50 ? 'Gut – da geht noch was.' : 'Weiter üben, das wird!'}</b></p>
     ${schritt === undefined ? '' : `<p>${pct >= 80 ? 'Schritt ' + (schritt + 1) + ' geschafft!' : 'Schritt ' + (schritt + 1) + ': Ab 80 % ist er geschafft. Sieh dir die Fehler an und versuch es noch mal.'}</p>`}
     <ul class="miss">${Object.entries(th).map(([id, [r, m]]) => `<li><b>${esc(THEMA(id).n)}</b><span>${r} / ${m}</span></li>`).join('')}</ul>`;
